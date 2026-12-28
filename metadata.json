@@ -1,0 +1,6 @@
+{
+  "name": "Noctis CDU Monitoring Portal",
+  "description": "Condition monitoring, N+1 pump telemetry, heat exchanger balance, vibration diagnostics (velrms1/accrms1), and valve control portal for Flowserve Noctis CDU1 and CDU2 systems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

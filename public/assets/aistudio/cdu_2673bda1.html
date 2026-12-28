@@ -1,0 +1,2605 @@
+
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="aurora">
+<title>Flowserve Noctis™ CDU — Condition Monitoring Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+color-scheme: dark;
+ 
+--background: #0c1214;
+--surface-container-low: #111a1e;
+--surface-container: #152024;
+--surface-container-high: #1c2a30;
+ 
+--on-surface: #edf3f5;
+--on-surface-variant: #94a8b0;
+ 
+--outline: #38515c;
+--outline-variant: #213138;
+ 
+--primary: #63c7d6;
+--on-primary: #081214;
+--primary-container: #163840;
+--on-primary-container: #c7f0f7;
+--secondary: #5d7882;
+--tertiary: #87d69b;
+--error: #f27474;
+--on-error: #1a0606;
+ 
+--data-1: #63c7d6;
+--data-2: #87d69b;
+--data-3: #e8b954;
+--data-4: #f08c70;
+--data-context: #415861;
+ 
+--positive: #87d69b;
+--warning: #e8b954;
+--focus: #63c7d6;
+ 
+--font-headline: 'Instrument Sans', sans-serif;
+--font-body: 'Plus Jakarta Sans', sans-serif;
+--font-label: 'Geist Mono', monospace;
+ 
+--rounded: 0.5rem;
+--rounded-lg: 0.75rem;
+--rounded-full: 9999px;
+--hairline: 1px solid var(--outline-variant);
+--hairline-strong: 1px solid var(--outline);
+--panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+--heading-tracking: -0.025em;
+--label-tracking: 0.06em;
+--sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+--sage-border: color-mix(in srgb, var(--tertiary) 35%, transparent);
+--cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+--cyan-border: color-mix(in srgb, var(--primary) 35%, transparent);
+--amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+--amber-border: color-mix(in srgb, var(--warning) 38%, transparent);
+--error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+--error-border: color-mix(in srgb, var(--error) 38%, transparent);
+--chart-fill-cyan: rgba(99, 199, 214, 0.12);
+--chart-fill-sage: rgba(135, 214, 155, 0.12);
+--chart-fill-amber: rgba(232, 185, 84, 0.12);
+--chart-grid: rgba(33, 49, 56, 0.9);
+--tooltip-bg: #111a1e;
+--display-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem);
+--headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+--subhead-size: clamp(1.0rem, 0.95rem + 0.22vw, 1.125rem);
+--body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+--label-size: 0.75rem;
+--space-xs: 0.25rem;
+--space-sm: 0.5rem;
+--space-md: 1rem;
+--space-lg: 1.5rem;
+--space-xl: 2.5rem;
+--space-2xl: 4rem;
+--space-3xl: 6rem;
+--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+--dur-micro: 120ms;
+--dur-short: 220ms;
+--dur-long: 420ms;
+}
+, ::before, ::after { box-sizing: border-box; }
+html, body {
+overflow-x: clip;
+margin: 0;
+padding: 0;
+background-color: var(--background);
+color: var(--on-surface);
+font-family: var(--font-body);
+font-size: var(--body-size);
+line-height: 1.5;
+-webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+.page-grid {
+display: grid;
+gap: var(--space-lg);
+padding: var(--space-lg);
+max-width: 1320px;
+margin: 0 auto;
+overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+:focus-visible {
+outline: 2px solid var(--focus);
+outline-offset: 2px;
+}
+.dash-header {
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: flex-end;
+gap: var(--space-md) var(--space-xl);
+padding-bottom: var(--space-md);
+border-bottom: var(--hairline);
+}
+.header-title-block {
+display: flex;
+flex-direction: column;
+gap: var(--space-xs);
+}
+.page-title {
+margin: 0;
+font-family: var(--font-headline);
+font-size: var(--display-size);
+font-weight: 600;
+letter-spacing: var(--heading-tracking);
+line-height: 1.1;
+color: var(--on-surface);
+}
+.page-subtitle {
+margin: 0;
+font-size: var(--body-size);
+color: var(--on-surface-variant);
+max-width: 68ch;
+}
+.header-controls {
+display: flex;
+flex-wrap: wrap;
+align-items: flex-end;
+gap: var(--space-sm);
+}
+.control-group {
+display: flex;
+flex-direction: column;
+gap: var(--space-xs);
+}
+.data-label {
+font-family: var(--font-label);
+font-size: var(--label-size);
+font-weight: 500;
+letter-spacing: var(--label-tracking);
+text-transform: uppercase;
+color: var(--on-surface-variant);
+line-height: 1.2;
+}
+.poll-readout {
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+padding: 0 var(--space-md);
+background: var(--surface-container-low);
+border: var(--hairline);
+border-radius: var(--rounded);
+font-family: var(--font-label);
+font-size: var(--label-size);
+font-variant-numeric: tabular-nums;
+color: var(--on-surface-variant);
+white-space: nowrap;
+}
+.window-segmented {
+display: inline-flex;
+background: var(--background);
+border: var(--hairline);
+border-radius: var(--rounded);
+padding: 2px;
+gap: 2px;
+}
+.window-btn {
+min-height: 40px;
+min-width: 44px;
+padding: 0 var(--space-sm);
+border: 0;
+border-radius: calc(var(--rounded) - 2px);
+background: transparent;
+color: var(--on-surface-variant);
+font-family: var(--font-label);
+font-size: var(--label-size);
+font-weight: 500;
+cursor: pointer;
+transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+}
+.window-btn:hover {
+color: var(--on-surface);
+background: var(--surface-container);
+}
+.window-btn[aria-pressed="true"] {
+background: var(--primary-container);
+color: var(--on-primary-container);
+}
+.btn-secondary {
+display: inline-flex;
+align-items: center;
+gap: var(--space-sm);
+min-height: 44px;
+padding: 0 var(--space-md);
+background: transparent;
+color: var(--on-surface);
+border: var(--hairline-strong);
+border-radius: var(--rounded);
+font-family: var(--font-label);
+font-size: var(--label-size);
+font-weight: 500;
+cursor: pointer;
+transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.btn-secondary:hover {
+background: var(--surface-container-high);
+border-color: var(--primary);
+}
+.btn-secondary:active {
+background: var(--primary-container);
+}
+.btn-secondary svg {
+width: 15px;
+height: 15px;
+color: var(--primary);
+}
+.tab-bar {
+display: flex;
+flex-wrap: wrap;
+gap: var(--space-sm);
+border-bottom: var(--hairline);
+padding-bottom: var(--space-sm);
+}
+.tab-btn {
+display: inline-flex;
+align-items: center;
+gap: var(--space-sm);
+min-height: 44px;
+padding: var(--space-sm) var(--space-md);
+background: var(--surface-container-low);
+color: var(--on-surface-variant);
+border: var(--hairline);
+border-radius: var(--rounded);
+font-family: var(--font-headline);
+font-size: var(--body-size);
+font-weight: 500;
+cursor: pointer;
+transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out), border-color var(--dur-short) var(--ease-in-out);
+}
+.tab-btn:hover {
+background: var(--surface-container-high);
+color: var(--on-surface);
+}
+.tab-btn[aria-selected="true"] {
+background: var(--primary-container);
+color: var(--on-primary-container);
+border-color: var(--cyan-border);
+font-weight: 600;
+}
+.tab-btn svg {
+width: 16px;
+height: 16px;
+flex-shrink: 0;
+}
+.tab-count {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 20px;
+height: 20px;
+padding: 0 6px;
+border-radius: var(--rounded-full);
+background: var(--amber-tint);
+color: var(--warning);
+border: 1px solid var(--amber-border);
+font-family: var(--font-label);
+font-size: 0.7rem;
+font-weight: 600;
+}
+.tab-panel {
+display: none;
+gap: var(--space-lg);
+animation: panelFade var(--dur-short) var(--ease-out);
+}
+.tab-panel.active {
+display: grid;
+}
+@keyframes panelFade {
+from { opacity: 0; transform: translateY(4px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.panel {
+background: var(--panel-gradient);
+border: var(--hairline);
+border-radius: var(--rounded-lg);
+padding: var(--space-lg);
+display: flex;
+flex-direction: column;
+gap: var(--space-md);
+}
+.panel-header {
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: flex-start;
+gap: var(--space-sm) var(--space-md);
+}
+.panel-title {
+margin: 0;
+font-family: var(--font-headline);
+font-size: var(--headline-size);
+font-weight: 600;
+letter-spacing: var(--heading-tracking);
+line-height: 1.15;
+color: var(--on-surface);
+}
+.panel-sub {
+margin: var(--space-xs) 0 0;
+font-size: var(--label-size);
+color: var(--on-surface-variant);
+font-family: var(--font-label);
+}
+.kpi-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+gap: var(--space-md);
+}
+.split-grid-7-5 {
+display: grid;
+grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+gap: var(--space-lg);
+align-items: stretch;
+}
+.split-grid-2 {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: var(--space-lg);
+}
+.pump-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+gap: var(--space-lg);
+}
+.card-wrapper {
+container-type: inline-size;
+}
+.metric-tile {
+background: var(--panel-gradient);
+border: var(--hairline);
+border-radius: var(--rounded-lg);
+padding: var(--space-md) var(--space-lg);
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+gap: var(--space-sm);
+}
+.metric-top {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: var(--space-sm);
+}
+.metric-value {
+font-family: var(--font-headline);
+font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.95rem);
+font-weight: 600;
+font-variant-numeric: tabular-nums;
+letter-spacing: var(--heading-tracking);
+line-height: 1.1;
+color: var(--on-surface);
+}
+.metric-unit {
+font-family: var(--font-label);
+font-size: var(--label-size);
+color: var(--on-surface-variant);
+margin-left: var(--space-xs);
+font-weight: 400;
+}
+.metric-delta {
+font-family: var(--font-label);
+font-size: var(--label-size);
+color: var(--tertiary);
+line-height: 1.35;
+}
+.metric-delta.neutral { color: var(--on-surface-variant); }
+.metric-delta.cyan { color: var(--primary); }
+.metric-delta.warn { color: var(--warning); }
+.status-chip {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: var(--sage-tint);
+color: var(--tertiary);
+border: 1px solid var(--sage-border);
+border-radius: var(--rounded);
+padding: 2px var(--space-sm);
+font-family: var(--font-label);
+font-size: var(--label-size);
+font-weight: 500;
+white-space: nowrap;
+}
+.status-chip.cyan {
+background: var(--cyan-tint);
+color: var(--primary);
+border-color: var(--cyan-border);
+}
+.status-chip.amber {
+background: var(--amber-tint);
+color: var(--warning);
+border-color: var(--amber-border);
+}
+.status-chip.error {
+background: var(--error-tint);
+color: var(--error);
+border-color: var(--error-border);
+}
+.status-dot {
+width: 7px;
+height: 7px;
+border-radius: var(--rounded-full);
+background: currentColor;
+flex-shrink: 0;
+}
+.well {
+background: var(--background);
+border: var(--hairline);
+border-radius: var(--rounded);
+padding: var(--space-md);
+}
+.schematic-wrap {
+background: var(--background);
+border: var(--hairline);
+border-radius: var(--rounded);
+padding: var(--space-sm);
+overflow: hidden;
+}
+.schematic-svg {
+width: 100%;
+height: auto;
+display: block;
+}
+.pid-node {
+cursor: pointer;
+transition: opacity var(--dur-micro) var(--ease-out);
+}
+.pid-node:hover rect.node-box {
+stroke: var(--primary);
+}
+.pid-label {
+font-family: var(--font-label);
+font-size: 10px;
+fill: var(--on-surface-variant);
+text-transform: uppercase;
+letter-spacing: 0.05em;
+}
+.pid-val {
+font-family: var(--font-label);
+font-size: 12px;
+font-weight: 600;
+fill: var(--on-surface);
+}
+.pid-val-cyan { fill: var(--primary); }
+.pid-val-sage { fill: var(--tertiary); }
+.pid-val-amber { fill: var(--warning); }
+.kv-list {
+display: grid;
+gap: 0;
+}
+.kv-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: var(--space-md);
+padding: var(--space-sm) 0;
+border-bottom: var(--hairline);
+}
+.kv-row:last-child {
+border-bottom: 0;
+padding-bottom: 0;
+}
+.kv-row:first-child {
+padding-top: 0;
+}
+.kv-key {
+font-size: 0.875rem;
+color: var(--on-surface-variant);
+}
+.kv-val {
+font-family: var(--font-label);
+font-size: 0.875rem;
+font-weight: 500;
+font-variant-numeric: tabular-nums;
+color: var(--on-surface);
+text-align: right;
+}
+.pump-card-inner {
+display: grid;
+gap: var(--space-md);
+}
+.gauge-box {
+display: flex;
+flex-direction: column;
+align-items: center;
+background: var(--background);
+border: var(--hairline);
+border-radius: var(--rounded);
+padding: var(--space-md) var(--space-sm);
+}
+.gauge-svg {
+width: 100%;
+max-width: 210px;
+height: auto;
+display: block;
+}
+.pump-stats-grid {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: var(--space-sm);
+}
+@container (max-width: 340px) {
+.pump-stats-grid {
+grid-template-columns: 1fr;
+}
+}
+.mini-stat {
+background: var(--background);
+border: var(--hairline);
+border-radius: var(--rounded);
+padding: var(--space-sm) var(--space-md);
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+.mini-stat-val {
+font-family: var(--font-label);
+font-size: 1rem;
+font-weight: 600;
+font-variant-numeric: tabular-nums;
+color: var(--on-surface);
+}
+.safety-track-wrap {
+background: var(--background);
+border: var(--hairline);
+border-radius: var(--rounded);
+padding: var(--space-md);
+display: flex;
+flex-direction: column;
+gap: var(--space-sm);
+}
+.safety-svg {
+width: 100%;
+height: auto;
+display: block;
+}
+.chart-box {
+position: relative;
+width: 100%;
+min-height: 290px;
+height: 290px;
+background: var(--background);
+border: var(--hairline);
+border-radius: var(--rounded);
+padding: var(--space-md);
+}
+.chart-box.tall {
+min-height: 320px;
+height: 320px;
+}
+.chart-box canvas {
+width: 100% !important;
+height: 100% !important;
+}
+.bar-track {
+width: 100%;
+height: 8px;
+background: var(--surface-container-low);
+border: var(--hairline);
+border-radius: var(--rounded-full);
+overflow: hidden;
+}
+.bar-fill {
+height: 100%;
+border-radius: var(--rounded-full);
+background: var(--primary);
+transition: width var(--dur-short) var(--ease-out);
+}
+.bar-fill.sage { background: var(--tertiary); }
+.bar-fill.amber { background: var(--warning); }
+.table-wrap {
+width: 100%;
+overflow-x: auto;
+border: var(--hairline);
+border-radius: var(--rounded);
+background: var(--background);
+}
+table {
+width: 100%;
+border-collapse: collapse;
+font-size: 0.875rem;
+}
+thead th {
+text-align: left;
+padding: var(--space-sm) var(--space-md);
+background: var(--surface-container-low);
+border-bottom: var(--hairline);
+font-family: var(--font-label);
+font-size: var(--label-size);
+font-weight: 500;
+letter-spacing: var(--label-tracking);
+text-transform: uppercase;
+color: var(--on-surface-variant);
+white-space: nowrap;
+}
+tbody td {
+padding: var(--space-sm) var(--space-md);
+border-bottom: var(--hairline);
+color: var(--on-surface);
+vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--surface-container-low); }
+.num {
+text-align: right;
+font-family: var(--font-label);
+font-variant-numeric: tabular-nums;
+white-space: nowrap;
+}
+.filter-toolbar {
+display: flex;
+flex-wrap: wrap;
+align-items: flex-end;
+gap: var(--space-md);
+}
+.field-stack {
+display: flex;
+flex-direction: column;
+gap: var(--space-xs);
+flex: 1 1 220px;
+}
+.text-input, .select-input {
+min-height: 44px;
+padding: 0 var(--space-md);
+background: var(--background);
+color: var(--on-surface);
+border: var(--hairline-strong);
+border-radius: var(--rounded);
+font-family: var(--font-body);
+font-size: 0.875rem;
+}
+.select-input {
+padding-right: var(--space-xl);
+}
+.ack-btn {
+min-height: 36px;
+padding: 4px var(--space-sm);
+background: transparent;
+color: var(--primary);
+border: 1px solid var(--cyan-border);
+border-radius: var(--rounded);
+font-family: var(--font-label);
+font-size: var(--label-size);
+cursor: pointer;
+transition: background-color var(--dur-micro) var(--ease-out);
+white-space: nowrap;
+}
+.ack-btn:hover { background: var(--cyan-tint); }
+.ack-btn[disabled] {
+color: var(--on-surface-variant);
+border-color: var(--outline-variant);
+cursor: default;
+background: transparent;
+}
+.dash-footer {
+border-top: var(--hairline);
+padding-top: var(--space-md);
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+gap: var(--space-sm) var(--space-lg);
+font-size: 0.8125rem;
+color: var(--on-surface-variant);
+}
+@media (max-width: 960px) {
+.split-grid-7-5,
+.split-grid-2 {
+grid-template-columns: 1fr;
+}
+}
+@media (max-width: 640px) {
+.page-grid {
+padding: var(--space-md);
+gap: var(--space-md);
+}
+.panel {
+padding: var(--space-md);
+}
+.tab-btn {
+flex: 1 1 auto;
+justify-content: center;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+, ::before, ::after {
+animation-duration: 0.01ms !important;
+transition-duration: 0.01ms !important;
+scroll-behavior: auto !important;
+}
+}
+</style>
+</head>
+
+<body>
+    cduht
+[Draft]
+ <div class="page-grid">
+    
+    <header class="dash-header">
+      <div class="header-title-block">
+        <h1 class="page-title">Flowserve Noctis™ CDU — Condition Monitoring</h1>
+        <p class="page-subtitle">Unit CDU-04 · Data Hall B, Row 3 · Liquid-to-Liquid Direct-to-Chip (2 MW Rated · N+1 Redundancy · ASHRAE W27 · PG25)</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="control-group">
+          <span class="data-label">Trend Horizon</span>
+          <div class="window-segmented" role="group" aria-label="Telemetry trend horizon">
+            <button type="button" class="window-btn" data-window="15m" aria-pressed="false" onclick="setTimeWindow('15m')">15m</button>
+            <button type="button" class="window-btn" data-window="1h" aria-pressed="true" onclick="setTimeWindow('1h')">1h</button>
+            <button type="button" class="window-btn" data-window="6h" aria-pressed="false" onclick="setTimeWindow('6h')">6h</button>
+            <button type="button" class="window-btn" data-window="24h" aria-pressed="false" onclick="setTimeWindow('24h')">24h</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="data-label">Last Telemetry Poll</span>
+          <div class="poll-readout" id="last-poll-time">23 Dec 2026 · 14:32:08 UTC</div>
+        </div>
+
+        <div class="control-group">
+          <span class="data-label">Snapshot</span>
+          <button type="button" class="btn-secondary" onclick="exportTelemetryCsv()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    
+    <nav class="tab-bar" role="tablist" aria-label="CDU telemetry views">
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-overview" aria-selected="true" aria-controls="panel-overview" onclick="switchTab('overview')">
+        <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-pumps" aria-selected="false" aria-controls="panel-pumps" onclick="switchTab('pumps')">
+        <i data-lucide="cpu" aria-hidden="true"></i>
+        <span>Pump Redundancy</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-thermal" aria-selected="false" aria-controls="panel-thermal" onclick="switchTab('thermal')">
+        <i data-lucide="thermometer" aria-hidden="true"></i>
+        <span>Dew Point &amp; Thermal</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-hydraulics" aria-selected="false" aria-controls="panel-hydraulics" onclick="switchTab('hydraulics')">
+        <i data-lucide="gauge" aria-hidden="true"></i>
+        <span>Hydraulics</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-redraven" aria-selected="false" aria-controls="panel-redraven" onclick="switchTab('redraven')">
+        <i data-lucide="activity" aria-hidden="true"></i>
+        <span>RedRaven Telemetry</span>
+        <span class="tab-count" id="unack-badge">1</span>
+      </button>
+    </nav>
+
+    
+    <section id="panel-overview" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-overview">
+      
+      <div class="kpi-grid">
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">IT Heat Load</span>
+            <span class="status-chip cyan"><span class="status-dot"></span>82.2% Cap</span>
+          </div>
+          <div class="metric-value"><span id="ov-heat-load">1,644</span><span class="metric-unit">kW</span></div>
+          <div class="metric-delta cyan" id="ov-fws-heat">FWS rejection: 1,668 kW (incl. pump heat)</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Total TCS Flow</span>
+            <span class="status-chip"><span class="status-dot"></span>N+1 Armed</span>
+          </div>
+          <div class="metric-value"><span id="ov-tcs-flow">2,460</span><span class="metric-unit">L/min</span></div>
+          <div class="metric-delta" id="ov-flow-ratio">1.50 L/min per kW · 2 Duty, 1 Standby</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Approach Temp (ATD)</span>
+            <span class="status-chip"><span class="status-dot"></span>On Spec</span>
+          </div>
+          <div class="metric-value"><span id="ov-atd">3.0</span><span class="metric-unit">°C</span></div>
+          <div class="metric-delta" id="ov-atd-detail">TCS 28.0 °C − FWS 25.0 °C (3.0 °C design)</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Dew-Point Margin</span>
+            <span class="status-chip"><span class="status-dot"></span>Dry Safe</span>
+          </div>
+          <div class="metric-value"><span id="ov-dp-margin">+17.4</span><span class="metric-unit">°C</span></div>
+          <div class="metric-delta" id="ov-dp-detail">Room 23.4 °C · 44.5% RH · Td 10.6 °C</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Header ΔP / RedRaven</span>
+            <span class="status-chip"><span class="status-dot"></span>97.8% Health</span>
+          </div>
+          <div class="metric-value"><span id="ov-dp-bar">2.45</span><span class="metric-unit">bar</span></div>
+          <div class="metric-delta neutral" id="ov-dp-psi">35.5 psi (80 psi max) · Leak: Dry</div>
+        </div>
+      </div>
+
+      
+      <div class="split-grid-7-5">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Liquid-to-Liquid CDU Loop Architecture</h2>
+              <p class="panel-sub">Isolated Primary (FWS) &amp; Secondary (TCS · PG25) · Select any subsystem to inspect</p>
+            </div>
+            <span class="status-chip"><span class="status-dot"></span>Balance Closed (0.18%)</span>
+          </div>
+
+          <div class="schematic-wrap">
+            <svg class="schematic-svg" viewBox="0 0 760 365" role="img" aria-label="Flowserve Noctis CDU liquid-to-liquid loop telemetry schematic">
+              
+              <rect x="8" y="10" width="214" height="345" rx="8" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="20" y="30" class="pid-label">Primary Loop · FWS (Water)</text>
+
+              <rect x="234" y="10" width="144" height="345" rx="8" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="246" y="30" class="pid-label">Plate Heat Exchanger</text>
+
+              <rect x="390" y="10" width="362" height="345" rx="8" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="402" y="30" class="pid-label">Secondary Loop · TCS (PG25 25.8%)</text>
+
+              
+              <path d="M 24 105 H 254" stroke="var(--data-1)" stroke-width="3" fill="none"/>
+              <path d="M 254 275 H 24" stroke="var(--data-3)" stroke-width="3" fill="none"/>
+              
+              <polygon points="105,100 115,105 105,110" fill="var(--data-1)"/>
+              <polygon points="115,270 105,275 115,280" fill="var(--data-3)"/>
+
+              
+              <path d="M 358 105 H 612 V 145" stroke="var(--data-2)" stroke-width="3" fill="none"/>
+              <path d="M 612 230 V 275 H 555" stroke="var(--data-4)" stroke-width="3" fill="none"/>
+              <path d="M 412 275 H 358" stroke="var(--data-4)" stroke-width="3" fill="none"/>
+              <polygon points="480,100 490,105 480,110" fill="var(--data-2)"/>
+              <polygon points="490,270 480,275 490,280" fill="var(--data-4)"/>
+
+              
+              <g class="pid-node" onclick="switchTab('thermal')">
+                <rect class="node-box" x="22" y="58" width="184" height="66" rx="6" fill="var(--background)" stroke="var(--outline)"/>
+                <text x="32" y="76" class="pid-label">FWS Supply &amp; Valve</text>
+                <text x="32" y="96" class="pid-val pid-val-cyan" id="svg-fws-sup">25.0 °C · 2,993 L/min</text>
+                <text x="32" y="114" class="pid-label" id="svg-valve-pos">Modulating Valve: 74.2%</text>
+              </g>
+
+              
+              <g class="pid-node" onclick="switchTab('thermal')">
+                <rect class="node-box" x="22" y="232" width="184" height="64" rx="6" fill="var(--background)" stroke="var(--outline)"/>
+                <text x="32" y="250" class="pid-label">FWS Return to Plant</text>
+                <text x="32" y="270" class="pid-val pid-val-amber" id="svg-fws-ret">33.0 °C (ΔT 8.0 K)</text>
+                <text x="32" y="286" class="pid-label">ASHRAE W27 Free-Cooling</text>
+              </g>
+
+              
+              <g class="pid-node" onclick="switchTab('thermal')">
+                <rect class="node-box" x="252" y="76" width="108" height="222" rx="6" fill="var(--background)" stroke="var(--primary)"/>
+                
+                <line x1="274" y1="115" x2="274" y2="230" stroke="var(--outline)" stroke-width="2"/>
+                <line x1="290" y1="115" x2="290" y2="230" stroke="var(--data-1)" stroke-width="2"/>
+                <line x1="306" y1="115" x2="306" y2="230" stroke="var(--outline)" stroke-width="2"/>
+                <line x1="322" y1="115" x2="322" y2="230" stroke="var(--data-2)" stroke-width="2"/>
+                <line x1="338" y1="115" x2="338" y2="230" stroke="var(--outline)" stroke-width="2"/>
+                <text x="306" y="100" text-anchor="middle" class="pid-label">Noctis HX</text>
+                <text x="306" y="256" text-anchor="middle" class="pid-val pid-val-sage" id="svg-atd">ATD 3.0 °C</text>
+                <text x="306" y="274" text-anchor="middle" class="pid-label" id="svg-hx-kw">1,668 kW</text>
+                <text x="306" y="290" text-anchor="middle" class="pid-label">Zero Mixing</text>
+              </g>
+
+              
+              <g class="pid-node" onclick="switchTab('hydraulics')">
+                <rect class="node-box" x="404" y="58" width="160" height="72" rx="6" fill="var(--background)" stroke="var(--outline)"/>
+                <text x="414" y="76" class="pid-label">Filtration &amp; Supply</text>
+                <text x="414" y="96" class="pid-val pid-val-sage" id="svg-tcs-sup">28.0 °C · 4.63 bar</text>
+                <text x="414" y="114" class="pid-label" id="svg-filt-dp">25 µm DP: 0.24 bar</text>
+              </g>
+
+              
+              <g class="pid-node" onclick="switchTab('thermal')">
+                <rect class="node-box" x="580" y="130" width="156" height="106" rx="6" fill="var(--background)" stroke="var(--outline)"/>
+                <text x="592" y="150" class="pid-label">IT Rack Cold Plates</text>
+                <text x="592" y="172" class="pid-val" id="svg-it-kw">1,644 kW Load</text>
+                <text x="592" y="192" class="pid-val pid-val-cyan" id="svg-tcs-flow">2,460 L/min</text>
+                <text x="592" y="212" class="pid-label" id="svg-dp-margin">Dew Margin +17.4 °C</text>
+                <text x="592" y="226" class="pid-label">ΔP 2.45 bar (35.5 psi)</text>
+              </g>
+
+              
+              <g class="pid-node" onclick="switchTab('pumps')">
+                <rect class="node-box" x="404" y="206" width="160" height="132" rx="6" fill="var(--background)" stroke="var(--outline)"/>
+                <text x="414" y="224" class="pid-label">N+1 3-Pump Skid</text>
+                <text x="414" y="246" class="pid-val pid-val-sage" id="svg-p101">P-101 · 1,232 L/m</text>
+                <text x="414" y="266" class="pid-val pid-val-sage" id="svg-p102">P-102 · 1,228 L/m</text>
+                <text x="414" y="286" class="pid-val pid-val-amber" id="svg-p103">P-103 · Standby</text>
+                <text x="414" y="306" class="pid-label" id="svg-suction">Suction: 2.18 bar</text>
+                <text x="414" y="324" class="pid-label" id="svg-tcs-ret">TCS Ret: 38.0 °C</text>
+              </g>
+
+              
+              <g class="pid-node" onclick="switchTab('redraven')">
+                <rect class="node-box" x="404" y="142" width="160" height="52" rx="6" fill="var(--background)" stroke="var(--outline)"/>
+                <text x="414" y="160" class="pid-label">RedRaven Health</text>
+                <text x="414" y="180" class="pid-val pid-val-sage" id="svg-redraven">97.8% · All Zones Dry</text>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Redundancy &amp; Safety Snapshot</h2>
+              <p class="panel-sub">Pump module matrix and condensation guard</p>
+            </div>
+            <span class="status-chip"><span class="status-dot"></span>Nominal</span>
+          </div>
+
+          
+          <div class="well">
+            <div class="data-label" style="margin-bottom: var(--space-sm);">3-Pump Module (N+1 · 2,500 L/min Max Each)</div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">P-101 (Duty 1)</span>
+                <span class="kv-val" id="ov-p101">1,232 L/min · 2,180 RPM · 1.14 mm/s</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">P-102 (Duty 2)</span>
+                <span class="kv-val" id="ov-p102">1,228 L/min · 2,175 RPM · 1.21 mm/s</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">P-103 (Standby)</span>
+                <span class="kv-val" id="ov-p103">0 L/min · Auto-Ready (&lt; 1.2 s)</span>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="well">
+            <div class="panel-header" style="margin-bottom: var(--space-xs);">
+              <span class="data-label">Condensation Safety Margin</span>
+              <span class="data-label" style="color: var(--tertiary);" id="ov-cond-status">Zero Risk</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">Room Ambient / RH</span>
+                <span class="kv-val" id="ov-room-env">23.4 °C · 44.5 %RH</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Calculated Dew Point (Td)</span>
+                <span class="kv-val" id="ov-td-val">10.6 °C (ASHRAE Max 15.0 °C)</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">FWS / TCS Supply Margin</span>
+                <span class="kv-val" id="ov-margins">+14.4 °C FWS · +17.4 °C TCS</span>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="well">
+            <div class="panel-header" style="margin-bottom: var(--space-xs);">
+              <span class="data-label">RedRaven Diagnostics</span>
+              <button type="button" class="ack-btn" onclick="switchTab('redraven')">Open Diagnostics</button>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">Leak Sensing (4 Zones)</span>
+                <span class="kv-val" style="color: var(--tertiary);">DRY · 0.00 mL Detected</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Bearing Health (Min)</span>
+                <span class="kv-val" id="ov-bearing-min">P-102 · 96.8% (142 d RUL)</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Active Advisories</span>
+                <span class="kv-val" style="color: var(--warning);" id="ov-alert-summary">1 Advisory · P-102 2× Harmonic</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Thermal Envelope &amp; Dew-Point Margin Trend</h2>
+            <p class="panel-sub">TCS Supply / Return, FWS Supply, and Calculated Room Dew Point (°C)</p>
+          </div>
+          <span class="data-label" id="ov-chart-horizon-label">Window: Last 1 Hour</span>
+        </div>
+        <div class="chart-box tall">
+          <canvas id="chart-overview-thermal"></canvas>
+        </div>
+      </article>
+    </section>
+
+    
+    <section id="panel-pumps" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-pumps">
+      <div class="kpi-grid">
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Redundancy State</span>
+            <span class="status-chip"><span class="status-dot"></span>Healthy</span>
+          </div>
+          <div class="metric-value">N+1<span class="metric-unit">2 Duty / 1 Standby</span></div>
+          <div class="metric-delta">Automatic pressure-drop failover armed (&lt; 1.2 s)</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Delivered / Duty Ceiling</span>
+            <span class="status-chip cyan"><span class="status-dot"></span>49.2% Flow</span>
+          </div>
+          <div class="metric-value"><span id="pm-total-flow">2,460</span><span class="metric-unit">/ 5,000 L/min</span></div>
+          <div class="metric-delta cyan">7,500 L/min total installed (3 × 2,500 L/min)</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Combined Pump Power</span>
+            <span class="status-chip"><span class="status-dot"></span>VFD Balanced</span>
+          </div>
+          <div class="metric-value"><span id="pm-total-kw">34.2</span><span class="metric-unit">kW</span></div>
+          <div class="metric-delta neutral">Max rating: 38.0 kW per pump · IEEE 519 compliant</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Auto-Rotation Schedule</span>
+            <span class="status-chip cyan"><span class="status-dot"></span>168 h Cycle</span>
+          </div>
+          <div class="metric-value">62<span class="metric-unit">hrs remaining</span></div>
+          <div class="metric-delta neutral">Next duty swap: P-102 → Standby, P-103 → Duty</div>
+        </div>
+      </div>
+
+      
+      <div class="pump-grid">
+        
+        <div class="card-wrapper">
+          <article class="panel pump-card-inner">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Pump Module P-101</h2>
+                <p class="panel-sub">Centrifugal VFD · Primary Duty 1</p>
+              </div>
+              <span class="status-chip"><span class="status-dot"></span>Active</span>
+            </div>
+
+            <div class="gauge-box">
+              <svg class="gauge-svg" viewBox="0 0 200 122" aria-label="P-101 Flow Rate Gauge">
+                <path d="M 22 104 A 78 78 0 0 1 178 104" fill="none" stroke="var(--surface-container-high)" stroke-width="14" stroke-linecap="round"/>
+                <path id="gauge-arc-p101" d="M 22 104 A 78 78 0 0 1 178 104" fill="none" stroke="var(--data-1)" stroke-width="14" stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="124"/>
+                <text x="100" y="76" text-anchor="middle" font-family="var(--font-headline)" font-size="24" font-weight="600" fill="var(--on-surface)" id="gauge-val-p101">1,232</text>
+                <text x="100" y="95" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">L/MIN (MAX 2,500)</text>
+                <text x="22" y="119" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">0</text>
+                <text x="178" y="119" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">2,500</text>
+              </svg>
+            </div>
+
+            <div class="pump-stats-grid">
+              <div class="mini-stat">
+                <span class="data-label">Shaft Speed</span>
+                <span class="mini-stat-val" id="p101-rpm">2,180 RPM</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Vibration (RMS)</span>
+                <span class="mini-stat-val" style="color: var(--tertiary);" id="p101-vib">1.14 mm/s</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">VFD Frequency</span>
+                <span class="mini-stat-val" id="p101-hz">36.3 Hz</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Motor Power</span>
+                <span class="mini-stat-val" id="p101-kw">17.2 kW</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Bearing Health</span>
+                <span class="mini-stat-val" style="color: var(--tertiary);" id="p101-bh">97.4%</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Cumulative Hours</span>
+                <span class="mini-stat-val">4,218 h</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        
+        <div class="card-wrapper">
+          <article class="panel pump-card-inner">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Pump Module P-102</h2>
+                <p class="panel-sub">Centrifugal VFD · Primary Duty 2</p>
+              </div>
+              <span class="status-chip"><span class="status-dot"></span>Active</span>
+            </div>
+
+            <div class="gauge-box">
+              <svg class="gauge-svg" viewBox="0 0 200 122" aria-label="P-102 Flow Rate Gauge">
+                <path d="M 22 104 A 78 78 0 0 1 178 104" fill="none" stroke="var(--surface-container-high)" stroke-width="14" stroke-linecap="round"/>
+                <path id="gauge-arc-p102" d="M 22 104 A 78 78 0 0 1 178 104" fill="none" stroke="var(--data-2)" stroke-width="14" stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="125"/>
+                <text x="100" y="76" text-anchor="middle" font-family="var(--font-headline)" font-size="24" font-weight="600" fill="var(--on-surface)" id="gauge-val-p102">1,228</text>
+                <text x="100" y="95" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">L/MIN (MAX 2,500)</text>
+                <text x="22" y="119" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">0</text>
+                <text x="178" y="119" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">2,500</text>
+              </svg>
+            </div>
+
+            <div class="pump-stats-grid">
+              <div class="mini-stat">
+                <span class="data-label">Shaft Speed</span>
+                <span class="mini-stat-val" id="p102-rpm">2,175 RPM</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Vibration (RMS)</span>
+                <span class="mini-stat-val" style="color: var(--tertiary);" id="p102-vib">1.21 mm/s</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">VFD Frequency</span>
+                <span class="mini-stat-val" id="p102-hz">36.2 Hz</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Motor Power</span>
+                <span class="mini-stat-val" id="p102-kw">17.0 kW</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Bearing Health</span>
+                <span class="mini-stat-val" style="color: var(--warning);" id="p102-bh">96.8%</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Cumulative Hours</span>
+                <span class="mini-stat-val">4,192 h</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        
+        
+        <div class="card-wrapper">
+          <article class="panel pump-card-inner">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Pump Module P-103</h2>
+                <p class="panel-sub">Centrifugal VFD · Hot Standby N+1</p>
+              </div>
+              <span class="status-chip amber"><span class="status-dot"></span>Standby</span>
+            </div>
+
+            <div class="gauge-box">
+              <svg class="gauge-svg" viewBox="0 0 200 122" aria-label="P-103 Flow Rate Gauge">
+                <path d="M 22 104 A 78 78 0 0 1 178 104" fill="none" stroke="var(--surface-container-high)" stroke-width="14" stroke-linecap="round"/>
+                <path id="gauge-arc-p103" d="M 22 104 A 78 78 0 0 1 178 104" fill="none" stroke="var(--data-3)" stroke-width="14" stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="245.04"/>
+                <text x="100" y="76" text-anchor="middle" font-family="var(--font-headline)" font-size="24" font-weight="600" fill="var(--on-surface-variant)" id="gauge-val-p103">0</text>
+                <text x="100" y="95" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">L/MIN (STANDBY)</text>
+                <text x="22" y="119" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">0</text>
+                <text x="178" y="119" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">2,500</text>
+              </svg>
+            </div>
+
+            <div class="pump-stats-grid">
+              <div class="mini-stat">
+                <span class="data-label">Shaft Speed</span>
+                <span class="mini-stat-val" id="p103-rpm">0 RPM</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Vibration (Baseline)</span>
+                <span class="mini-stat-val" id="p103-vib">0.08 mm/s</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">VFD Pre-Charge</span>
+                <span class="mini-stat-val">Armed (Ready)</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Motor Power</span>
+                <span class="mini-stat-val">0.1 kW (Bus)</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Bearing Health</span>
+                <span class="mini-stat-val" style="color: var(--tertiary);">99.1%</span>
+              </div>
+              <div class="mini-stat">
+                <span class="data-label">Cumulative Hours</span>
+                <span class="mini-stat-val">4,160 h</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      
+      <div class="split-grid-2">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Per-Pump Flow Distribution</h2>
+              <p class="panel-sub">Individual pump output (L/min) vs 2,500 L/min module limit</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-pump-flow"></canvas>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Pump Vibration Velocity Trend</h2>
+              <p class="panel-sub">Overall RMS (mm/s) vs ISO 10816 Advisory (2.8 mm/s) threshold</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-pump-vib"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    
+    <section id="panel-thermal" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-thermal">
+      <div class="kpi-grid">
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Room Ambient Temp</span>
+            <span class="status-chip"><span class="status-dot"></span>ASHRAE A1</span>
+          </div>
+          <div class="metric-value"><span id="th-ambient">23.4</span><span class="metric-unit">°C</span></div>
+          <div class="metric-delta neutral">Hall B Row 3 manifold sensors (mean)</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Room Relative Humidity</span>
+            <span class="status-chip"><span class="status-dot"></span>Optimal</span>
+          </div>
+          <div class="metric-value"><span id="th-humidity">44.5</span><span class="metric-unit">%RH</span></div>
+          <div class="metric-delta neutral">Target envelope: 20.0 – 60.0 %RH</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Calculated Dew Point</span>
+            <span class="status-chip cyan"><span class="status-dot"></span>Magnus-Tetens</span>
+          </div>
+          <div class="metric-value"><span id="th-dewpoint">10.6</span><span class="metric-unit">°C</span></div>
+          <div class="metric-delta cyan">4.4 °C below ASHRAE 15.0 °C hall ceiling</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">TCS Condensation Margin</span>
+            <span class="status-chip"><span class="status-dot"></span>100% Sensible</span>
+          </div>
+          <div class="metric-value"><span id="th-margin">+17.4</span><span class="metric-unit">°C</span></div>
+          <div class="metric-delta" id="th-margin-fws">FWS Supply Margin: +14.4 °C (Safe &gt; +3.0 °C)</div>
+        </div>
+      </div>
+
+      
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Dew-Point &amp; Condensation Safety Band</h2>
+            <p class="panel-sub">Real-time thermal separation between room dew point (Td) and chilled/coolant loops (0 °C to 45 °C)</p>
+          </div>
+          <span class="status-chip"><span class="status-dot"></span>Zero Condensation Risk</span>
+        </div>
+
+        <div class="safety-track-wrap">
+          <svg class="safety-svg" viewBox="0 0 900 112" role="img" aria-label="Condensation safety margin scale comparing dew point against FWS and TCS supply temperatures">
+            
+            <rect x="40" y="48" width="820" height="16" rx="4" fill="var(--surface-container-high)"/>
+            
+            <rect id="scale-cond-zone" x="40" y="48" width="193" height="16" rx="4" fill="var(--error-tint)" stroke="var(--error)" stroke-width="1"/>
+            
+            <rect id="scale-buf-zone" x="233" y="48" width="55" height="16" fill="var(--amber-tint)" stroke="var(--warning)" stroke-width="1"/>
+            
+            <rect id="scale-safe-zone" x="288" y="48" width="572" height="16" rx="4" fill="var(--sage-tint)"/>
+
+            
+            <text x="40" y="84" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">0 °C</text>
+            <text x="222" y="84" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">10 °C</text>
+            <text x="404" y="84" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">20 °C</text>
+            <text x="587" y="84" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">30 °C</text>
+            <text x="769" y="84" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">40 °C</text>
+            <text x="860" y="84" text-anchor="end" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">45 °C</text>
+
+            
+            <g id="mk-td" transform="translate(233, 0)">
+              <line x1="0" y1="36" x2="0" y2="70" stroke="var(--error)" stroke-width="2"/>
+              <text x="0" y="20" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--error)" id="mk-td-txt">Td 10.6 °C</text>
+            </g>
+
+            
+            <g transform="translate(313, 0)">
+              <line x1="0" y1="42" x2="0" y2="68" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <text x="0" y="102" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--warning)">ASHRAE 15 °C Max</text>
+            </g>
+
+            
+            <g id="mk-fws" transform="translate(495, 0)">
+              <line x1="0" y1="36" x2="0" y2="70" stroke="var(--data-1)" stroke-width="2"/>
+              <text x="0" y="20" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--primary)" id="mk-fws-txt">FWS 25.0 °C</text>
+            </g>
+
+            
+            <g id="mk-tcs" transform="translate(550, 0)">
+              <line x1="0" y1="36" x2="0" y2="70" stroke="var(--tertiary)" stroke-width="2.5"/>
+              <text x="0" y="32" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--tertiary)" id="mk-tcs-txt">TCS Sup 28.0 °C</text>
+            </g>
+
+            
+            <g id="mk-tcs-ret" transform="translate(732, 0)">
+              <line x1="0" y1="36" x2="0" y2="70" stroke="var(--data-4)" stroke-width="2"/>
+              <text x="0" y="20" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--data-4)" id="mk-ret-txt">TCS Ret 38.0 °C</text>
+            </g>
+          </svg>
+        </div>
+      </article>
+
+      
+      <div class="split-grid-2">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">FWS vs TCS Thermal Balance</h2>
+              <p class="panel-sub">Q = (Flow ÷ 60) × ρ × cₚ × ΔT · Steady-state commissioning closure</p>
+            </div>
+            <span class="status-chip"><span class="status-dot"></span>0.18% Variance</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thermal Parameter</th>
+                  <th class="num">Primary (FWS)</th>
+                  <th class="num">Secondary (TCS)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Working Fluid</td>
+                  <td class="num">Treated Water</td>
+                  <td class="num">PG25 (25.8% v/v)</td>
+                </tr>
+                <tr>
+                  <td>Supply Temperature</td>
+                  <td class="num" id="tbl-fws-sup">25.0 °C</td>
+                  <td class="num" id="tbl-tcs-sup">28.0 °C</td>
+                </tr>
+                <tr>
+                  <td>Return Temperature</td>
+                  <td class="num" id="tbl-fws-ret">33.0 °C</td>
+                  <td class="num" id="tbl-tcs-ret">38.0 °C</td>
+                </tr>
+                <tr>
+                  <td>Temperature Rise (ΔT)</td>
+                  <td class="num" id="tbl-fws-dt">8.0 K</td>
+                  <td class="num" id="tbl-tcs-dt">10.0 K</td>
+                </tr>
+                <tr>
+                  <td>Volumetric Flow Rate</td>
+                  <td class="num" id="tbl-fws-flow">2,993 L/min</td>
+                  <td class="num" id="tbl-tcs-flow">2,460 L/min</td>
+                </tr>
+                <tr>
+                  <td>Density (ρ) / Specific Heat (cₚ)</td>
+                  <td class="num">1.00 kg/L · 4.18 kJ/kg·K</td>
+                  <td class="num">1.02 kg/L · 3.93 kJ/kg·K</td>
+                </tr>
+                <tr>
+                  <td>Thermal Energy Transfer (Q)</td>
+                  <td class="num" style="color: var(--primary);" id="tbl-fws-q">1,668 kW</td>
+                  <td class="num" style="color: var(--tertiary);" id="tbl-tcs-q">1,644 kW (+24 kW pump)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Approach Temperature Difference (ATD)</h2>
+              <p class="panel-sub">TCS Supply minus FWS Supply vs Noctis™ 3.0 °C rated ATD</p>
+            </div>
+            <span class="status-chip cyan"><span class="status-dot"></span>3.0 °C Target</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-thermal-atd"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    
+    <section id="panel-hydraulics" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-hydraulics">
+      <div class="kpi-grid">
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Differential Pressure (ΔP)</span>
+            <span class="status-chip"><span class="status-dot"></span>44.4% Limit</span>
+          </div>
+          <div class="metric-value"><span id="hy-dp-bar">2.45</span><span class="metric-unit">bar</span></div>
+          <div class="metric-delta cyan" id="hy-dp-psi">35.5 psi (Noctis™ limit: 80.0 psi / 5.52 bar)</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Suction Pressure</span>
+            <span class="status-chip"><span class="status-dot"></span>NPSH Safe</span>
+          </div>
+          <div class="metric-value"><span id="hy-suction">2.18</span><span class="metric-unit">bar</span></div>
+          <div class="metric-delta neutral">31.6 psi · Margin +1.42 bar above NPSH₀</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Discharge Pressure</span>
+            <span class="status-chip"><span class="status-dot"></span>Regulated</span>
+          </div>
+          <div class="metric-value"><span id="hy-discharge">4.63</span><span class="metric-unit">bar</span></div>
+          <div class="metric-delta neutral">67.1 psi · VFD DP setpoint: 2.45 bar</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Primary Control Valve</span>
+            <span class="status-chip"><span class="status-dot"></span>Linear Band</span>
+          </div>
+          <div class="metric-value"><span id="hy-valve">74.2</span><span class="metric-unit">% Open</span></div>
+          <div class="metric-delta neutral">FWS modulating actuator · Zero hunting</div>
+        </div>
+      </div>
+
+      
+      <div class="split-grid-2">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Filtration, Expansion &amp; Valve Health</h2>
+              <p class="panel-sub">Cold-plate micro-channel protection and static loop containment</p>
+            </div>
+            <span class="status-chip"><span class="status-dot"></span>Clean</span>
+          </div>
+
+          <div class="well" style="display: grid; gap: var(--space-md);">
+            <div>
+              <div class="panel-header" style="margin-bottom: var(--space-xs);">
+                <span class="kv-key">Secondary Micro-Filter (25 µm) ΔP</span>
+                <span class="kv-val" id="hy-filt25">0.24 bar / 0.80 bar service trigger</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill sage" id="bar-filt25" style="width: 30%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="panel-header" style="margin-bottom: var(--space-xs);">
+                <span class="kv-key">Primary Strainer (200 µm) ΔP</span>
+                <span class="kv-val" id="hy-filt200">0.18 bar / 0.60 bar service trigger</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="bar-filt200" style="width: 30%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="panel-header" style="margin-bottom: var(--space-xs);">
+                <span class="kv-key">External ΔP Utilisation (vs 80 psi Limit)</span>
+                <span class="kv-val" id="hy-dp-util">35.5 psi / 80.0 psi (44.4%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="bar-dp-util" style="width: 44.4%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="well">
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">Expansion Tank Bladder Pressure</span>
+                <span class="kv-val">2.18 bar (62% thermal reserve)</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Automatic Fill / Make-Up Pump</span>
+                <span class="kv-val" style="color: var(--tertiary);">Idle · 0.00 L make-up (24h)</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Plate Heat Exchanger ΔP (TCS / FWS)</span>
+                <span class="kv-val">0.48 bar / 0.52 bar (under 10 psi target)</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Dripless Quick-Disconnects (Row 3)</span>
+                <span class="kv-val">24/24 Racks Seated · Sealed</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Header Pressure Telemetry</h2>
+              <p class="panel-sub">Suction, Discharge, and Differential Pressure (bar)</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-hydraulics-pressure"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Control Valve Modulation &amp; Filter ΔP Trend</h2>
+            <p class="panel-sub">Primary FWS valve opening (%) and 25 µm secondary filter pressure drop (bar)</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-hydraulics-valve"></canvas>
+        </div>
+      </article>
+    </section>
+
+    
+    <section id="panel-redraven" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-redraven">
+      <div class="kpi-grid">
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">RedRaven Health Index</span>
+            <span class="status-chip"><span class="status-dot"></span>Optimal</span>
+          </div>
+          <div class="metric-value">97.8<span class="metric-unit">%</span></div>
+          <div class="metric-delta">Continuous vibration, bearing &amp; acoustic telemetry</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Bearing Condition (Min)</span>
+            <span class="status-chip amber"><span class="status-dot"></span>Watch</span>
+          </div>
+          <div class="metric-value">96.8<span class="metric-unit">% (P-102)</span></div>
+          <div class="metric-delta warn">Estimated RUL: 142 days · Grease check in 42 d</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">Leak Detection Grid</span>
+            <span class="status-chip"><span class="status-dot"></span>4/4 Dry</span>
+          </div>
+          <div class="metric-value">0.00<span class="metric-unit">mL</span></div>
+          <div class="metric-delta">Sump, HX, Manifolds &amp; Rack QDs verified dry</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-top">
+            <span class="data-label">PG25 Fluid Quality</span>
+            <span class="status-chip"><span class="status-dot"></span>OCP Spec</span>
+          </div>
+          <div class="metric-value">25.8<span class="metric-unit">% v/v</span></div>
+          <div class="metric-delta neutral">pH 7.4 · Conductivity 14.2 µS/cm (&lt; 25 µS/cm)</div>
+        </div>
+      </div>
+
+      
+      <div class="split-grid-7-5">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">RedRaven Harmonic Vibration Spectrum (FFT)</h2>
+              <p class="panel-sub">Shaft order amplitude (mm/s) for active pumps P-101 &amp; P-102 vs alert envelope</p>
+            </div>
+            <span class="status-chip amber"><span class="status-dot"></span>P-102 2× Order Watch</span>
+          </div>
+          <div class="chart-box tall">
+            <canvas id="chart-redraven-fft"></canvas>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Containment &amp; Bearing Diagnostics</h2>
+              <p class="panel-sub">Optical leak sensors, bearing skin temperatures, and fluid chemistry</p>
+            </div>
+          </div>
+
+          <div class="well">
+            <div class="data-label" style="margin-bottom: var(--space-sm);">Bearing &amp; Seal Health</div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">P-101 Drive-End Bearing</span>
+                <span class="kv-val" style="color: var(--tertiary);">97.4% · 41.2 °C · RUL &gt; 180 d</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">P-102 Drive-End Bearing</span>
+                <span class="kv-val" style="color: var(--warning);">96.8% · 42.6 °C · RUL 142 d</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">P-103 Standby Bearing</span>
+                <span class="kv-val" style="color: var(--tertiary);">99.1% · 24.1 °C · Ready</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Mechanical Seal Integrity</span>
+                <span class="kv-val">0.00 bar seal-chamber drift</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="well">
+            <div class="data-label" style="margin-bottom: var(--space-sm);">Leak Detection &amp; PG25 Chemistry</div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">L1 · CDU Internal Sump Pan</span>
+                <span class="kv-val" style="color: var(--tertiary);">DRY (0.00 mL)</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">L2 · Plate HX Perimeter</span>
+                <span class="kv-val" style="color: var(--tertiary);">DRY (0.00 mL)</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">L3 / L4 · Manifolds &amp; Rack QDs</span>
+                <span class="kv-val" style="color: var(--tertiary);">DRY (0.00 mL)</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">PG25 Glycol / pH / Conductivity</span>
+                <span class="kv-val">25.8% · pH 7.4 · 14.2 µS/cm</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">RedRaven Predictive Maintenance &amp; Telemetry Log</h2>
+            <p class="panel-sub">Filter diagnostic advisories and acknowledge reviewed items</p>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="field-stack">
+            <label class="data-label" for="alert-search">Filter by Asset or Message</label>
+            <input type="search" id="alert-search" class="text-input" placeholder="Search P-102, Filter, ATD, Leak…" oninput="renderAlertsTable()">
+          </div>
+          <div class="field-stack" style="flex: 0 1 210px;">
+            <label class="data-label" for="alert-severity">Severity</label>
+            <select id="alert-severity" class="select-input" onchange="renderAlertsTable()">
+              <option value="all">All Severities</option>
+              <option value="advisory">Advisory Only</option>
+              <option value="info">Informational Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp (UTC)</th>
+                <th>Asset / Subsystem</th>
+                <th>Severity</th>
+                <th>Diagnostic Finding</th>
+                <th class="num">Action</th>
+              </tr>
+            </thead>
+            <tbody id="alerts-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer class="dash-footer">
+      <span>Flowserve Noctis™ CDU Condition Monitoring · Grounded in ASHRAE TC 9.9 (W27) &amp; Open Compute Project (OCP) PG25 liquid-cooling guidelines.</span>
+      <span>RedRaven Predictive Analytics · All telemetry values read-only from BMS / SCADA polling interface.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+
+
+
+    const telemetry = {
+      activeTab: 'overview',
+      timeWindow: '1h',
+      fwsSupply: 25.0,
+      fwsReturn: 33.0,
+      fwsFlow: 2993,
+      tcsSupply: 28.0,
+      tcsReturn: 38.0,
+      ambientTemp: 23.4,
+      humidity: 44.5,
+      suctionBar: 2.18,
+      dischargeBar: 4.63,
+      valvePos: 74.2,
+      filt25Bar: 0.24,
+      filt200Bar: 0.18,
+      pumps: {
+        p101: { flow: 1232, rpm: 2180, vib: 1.14, hz: 36.3, kw: 17.2, bh: 97.4 },
+        p102: { flow: 1228, rpm: 2175, vib: 1.21, hz: 36.2, kw: 17.0, bh: 96.8 },
+        p103: { flow: 0, rpm: 0, vib: 0.08, hz: 0.0, kw: 0.1, bh: 99.1 }
+      }
+    };
+ 
+    const alertsData = [
+      {
+        id: `rr-102`,
+        time: `23 Dec 2026 · 14:18:42`,
+        asset: `Pump Module P-102`,
+        severity: `advisory`,
+        message: `2× shaft harmonic amplitude at 0.56 mm/s (+0.11 mm/s over 30-day baseline). Bearing health 96.8%; schedule grease inspection at 4,500 h.`,
+        acknowledged: false
+      },
+      {
+        id: `rr-202`,
+        time: `23 Dec 2026 · 13:50:10`,
+        asset: `Secondary Filter F-202 (25 µm)`,
+        severity: `info`,
+        message: `Differential pressure at 0.24 bar (30.0% of 0.80 bar service trigger). Estimated 94 days remaining before scheduled cartridge swap.`,
+        acknowledged: true
+      },
+      {
+        id: `rr-hx1`,
+        time: `23 Dec 2026 · 12:00:00`,
+        asset: `Plate Heat Exchanger HX-01`,
+        severity: `info`,
+        message: `Hourly steady-state energy balance verified: Q_TCS + Q_pump = 1,668 kW vs Q_FWS = 1,665 kW (0.18% closure variance; ATD 3.0 °C).`,
+        acknowledged: true
+      },
+      {
+        id: `rr-leak`,
+        time: `23 Dec 2026 · 10:15:00`,
+        asset: `Leak Detection Grid (L1–L4)`,
+        severity: `info`,
+        message: `Optical & conductive cable continuity diagnostic passed across Sump, HX, Row 3 Manifolds, and 24 Rack QDs. Zero moisture detected.`,
+        acknowledged: true
+      },
+      {
+        id: `rr-pg25`,
+        time: `23 Dec 2026 · 08:30:00`,
+        asset: `PG25 Fluid Quality Analyser`,
+        severity: `info`,
+        message: `Inline glycol concentration 25.8% v/v (OCP spec 24.5–27.5%), pH 7.4, electrical conductivity 14.2 µS/cm (below 25.0 µS/cm ceiling).`,
+        acknowledged: true
+      }
+    ];
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function calcDewPoint(tempC, rhPercent) {
+      const a = 17.625;
+      const b = 243.04;
+      const alpha = Math.log(rhPercent / 100) + (a * tempC) / (b + tempC);
+      return (b * alpha) / (a - alpha);
+    }
+
+    function formatUkTimestamp(date) {
+      const months = [`Jan`, `Feb`, `Mar`, `Apr`, `May`, `Jun`, `Jul`, `Aug`, `Sep`, `Oct`, `Nov`, `Dec`];
+      const dd = String(date.getUTCDate()).padStart(2, `0`);
+      const mmm = months[date.getUTCMonth()];
+      const yyyy = date.getUTCFullYear();
+      const hh = String(date.getUTCHours()).padStart(2, `0`);
+      const mm = String(date.getUTCMinutes()).padStart(2, `0`);
+      const ss = String(date.getUTCSeconds()).padStart(2, `0`);
+      return `${dd} ${mmm} ${yyyy} · ${hh}:${mm}:${ss} UTC`;
+    }
+
+    const HORIZON_CONFIG = {
+      '15m': { points: 16, stepMins: 1, label: `Window: Last 15 Minutes` },
+      '1h':  { points: 20, stepMins: 3, label: `Window: Last 1 Hour` },
+      '6h':  { points: 24, stepMins: 15, label: `Window: Last 6 Hours` },
+      '24h': { points: 24, stepMins: 60, label: `Window: Last 24 Hours` }
+    };
+ 
+    const seriesData = {
+      labels: [],
+      tcsSup: [],
+      tcsRet: [],
+      fwsSup: [],
+      dewPoint: [],
+      atd: [],
+      p101Flow: [],
+      p102Flow: [],
+      p103Flow: [],
+      p101Vib: [],
+      p102Vib: [],
+      p103Vib: [],
+      suction: [],
+      discharge: [],
+      dpBar: [],
+      valve: [],
+      filt25: []
+    };
+ 
+    function seedSeries(horizonKey) {
+      const cfg = HORIZON_CONFIG[horizonKey] || HORIZON_CONFIG['1h'];
+      const now = new Date();
+      seriesData.labels = [];
+      seriesData.tcsSup = [];
+      seriesData.tcsRet = [];
+      seriesData.fwsSup = [];
+      seriesData.dewPoint = [];
+      seriesData.atd = [];
+      seriesData.p101Flow = [];
+      seriesData.p102Flow = [];
+      seriesData.p103Flow = [];
+      seriesData.p101Vib = [];
+      seriesData.p102Vib = [];
+      seriesData.p103Vib = [];
+      seriesData.suction = [];
+      seriesData.discharge = [];
+      seriesData.dpBar = [];
+      seriesData.valve = [];
+      seriesData.filt25 = [];
+ 
+      const baseTd = calcDewPoint(telemetry.ambientTemp, telemetry.humidity);
+ 
+      for (let i = cfg.points - 1; i >= 0; i--) {
+        const t = new Date(now.getTime() - i * cfg.stepMins * 60000);
+        const hh = String(t.getUTCHours()).padStart(2, `0`);
+        const mm = String(t.getUTCMinutes()).padStart(2, `0`);
+        seriesData.labels.push(`${hh}:${mm}`);
+ 
+        const wave = Math.sin(i * 0.45) * 0.14;
+        const wave2 = Math.cos(i * 0.35) * 0.08;
+        const fwsS = +(telemetry.fwsSupply + wave2).toFixed(2);
+        const tcsS = +(telemetry.tcsSupply + wave2 * 0.9).toFixed(2);
+        const tcsR = +(telemetry.tcsReturn + wave * 1.6).toFixed(2);
+        const td = +(baseTd + wave2 * 0.5).toFixed(2);
+ 
+        seriesData.fwsSup.push(fwsS);
+        seriesData.tcsSup.push(tcsS);
+        seriesData.tcsRet.push(tcsR);
+        seriesData.dewPoint.push(td);
+        seriesData.atd.push(+(tcsS - fwsS).toFixed(2));
+ 
+        seriesData.p101Flow.push(Math.round(telemetry.pumps.p101.flow + wave * 42));
+        seriesData.p102Flow.push(Math.round(telemetry.pumps.p102.flow - wave * 34));
+        seriesData.p103Flow.push(0);
+ 
+        seriesData.p101Vib.push(+(telemetry.pumps.p101.vib + wave2 * 0.18).toFixed(2));
+        seriesData.p102Vib.push(+(telemetry.pumps.p102.vib + wave * 0.2).toFixed(2));
+        seriesData.p103Vib.push(0.08);
+ 
+        const suc = +(telemetry.suctionBar + wave2 * 0.05).toFixed(2);
+        const dis = +(telemetry.dischargeBar + wave * 0.06).toFixed(2);
+        seriesData.suction.push(suc);
+        seriesData.discharge.push(dis);
+        seriesData.dpBar.push(+(dis - suc).toFixed(2));
+ 
+        seriesData.valve.push(+(telemetry.valvePos + wave * 4.5).toFixed(1));
+        seriesData.filt25.push(+(telemetry.filt25Bar + wave2 * 0.02).toFixed(2));
+      }
+    }
+
+
+
+    const charts = {};
+ 
+    function baseChartOptions(yTitle, extraScales) {
+      const gridColor = cssVar('--chart-grid');
+      const tickColor = cssVar('--on-surface-variant');
+      const labelFont = cssVar('--font-label');
+      const tooltipBg = cssVar('--tooltip-bg');
+      const borderCol = cssVar('--outline');
+      const textCol = cssVar('--on-surface');
+ 
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            align: 'start',
+            labels: {
+              color: tickColor,
+              font: { family: labelFont, size: 11 },
+              boxWidth: 12,
+              boxHeight: 12,
+              padding: 14
+            }
+          },
+          tooltip: {
+            backgroundColor: tooltipBg,
+            borderColor: borderCol,
+            borderWidth: 1,
+            titleColor: textCol,
+            bodyColor: textCol,
+            titleFont: { family: labelFont, size: 11 },
+            bodyFont: { family: labelFont, size: 12 },
+            padding: 10
+          }
+        },
+        scales: Object.assign({
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: tickColor,
+              font: { family: labelFont, size: 11 },
+              maxRotation: 0,
+              autoSkip: true,
+              maxTicksLimit: 8
+            },
+            border: { color: gridColor }
+          },
+          y: {
+            title: {
+              display: Boolean(yTitle),
+              text: yTitle,
+              color: tickColor,
+              font: { family: labelFont, size: 11 }
+            },
+            grid: { color: gridColor, lineWidth: 1 },
+            ticks: {
+              color: tickColor,
+              font: { family: labelFont, size: 11 }
+            },
+            border: { display: false }
+          }
+        }, extraScales || {})
+      };
+    }
+ 
+    function initCharts() {
+      const c1 = cssVar('--data-1');
+      const c2 = cssVar('--data-2');
+      const c3 = cssVar('--data-3');
+      const c4 = cssVar('--data-4');
+      const ctxCol = cssVar('--data-context');
+      const errCol = cssVar('--error');
+      const fillCyan = cssVar('--chart-fill-cyan');
+      const fillSage = cssVar('--chart-fill-sage');
+
+      const elOv = document.getElementById('chart-overview-thermal');
+      if (elOv) {
+        charts.overviewThermal = new Chart(elOv.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: seriesData.labels,
+            datasets: [
+              { label: `TCS Return (°C)`, data: seriesData.tcsRet, borderColor: c4, borderWidth: 2, tension: 0.3, pointRadius: 0 },
+              { label: `TCS Supply (°C)`, data: seriesData.tcsSup, borderColor: c2, backgroundColor: fillSage, fill: true, borderWidth: 2, tension: 0.3, pointRadius: 0 },
+              { label: `FWS Supply (°C)`, data: seriesData.fwsSup, borderColor: c1, backgroundColor: fillCyan, fill: true, borderWidth: 2, tension: 0.3, pointRadius: 0 },
+              { label: `Room Dew Point Td (°C)`, data: seriesData.dewPoint, borderColor: errCol, borderDash: [5, 4], borderWidth: 1.5, tension: 0.3, pointRadius: 0 }
+            ]
+          },
+          options: baseChartOptions(`Temperature (°C)`)
+        });
+      }
+
+      const elPf = document.getElementById('chart-pump-flow');
+      if (elPf) {
+        charts.pumpFlow = new Chart(elPf.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: seriesData.labels,
+            datasets: [
+              { label: `P-101 Duty 1 (L/min)`, data: seriesData.p101Flow, borderColor: c1, backgroundColor: fillCyan, fill: true, borderWidth: 2, tension: 0.25, pointRadius: 0 },
+              { label: `P-102 Duty 2 (L/min)`, data: seriesData.p102Flow, borderColor: c2, borderWidth: 2, tension: 0.25, pointRadius: 0 },
+              { label: `P-103 Standby (L/min)`, data: seriesData.p103Flow, borderColor: c3, borderDash: [4, 4], borderWidth: 1.5, tension: 0.25, pointRadius: 0 }
+            ]
+          },
+          options: baseChartOptions(`Flow Rate (L/min)`, {
+            y: {
+              suggestedMin: 0,
+              suggestedMax: 2500,
+              title: { display: true, text: `Flow Rate (L/min)`, color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              grid: { color: cssVar('--chart-grid') },
+              ticks: { color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              border: { display: false }
+            }
+          })
+        });
+      }
+
+      const elPv = document.getElementById('chart-pump-vib');
+      if (elPv) {
+        const advisoryLine = seriesData.labels.map(() => 2.8);
+        charts.pumpVib = new Chart(elPv.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: seriesData.labels,
+            datasets: [
+              { label: `P-101 RMS (mm/s)`, data: seriesData.p101Vib, borderColor: c1, borderWidth: 2, tension: 0.25, pointRadius: 0 },
+              { label: `P-102 RMS (mm/s)`, data: seriesData.p102Vib, borderColor: c2, borderWidth: 2, tension: 0.25, pointRadius: 0 },
+              { label: `P-103 Standby (mm/s)`, data: seriesData.p103Vib, borderColor: ctxCol, borderWidth: 1.5, tension: 0.25, pointRadius: 0 },
+              { label: `ISO Advisory (2.8 mm/s)`, data: advisoryLine, borderColor: c3, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
+            ]
+          },
+          options: baseChartOptions(`Velocity RMS (mm/s)`, {
+            y: {
+              min: 0,
+              suggestedMax: 3.2,
+              title: { display: true, text: `Velocity RMS (mm/s)`, color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              grid: { color: cssVar('--chart-grid') },
+              ticks: { color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              border: { display: false }
+            }
+          })
+        });
+      }
+
+      const elAtd = document.getElementById('chart-thermal-atd');
+      if (elAtd) {
+        const designTarget = seriesData.labels.map(() => 3.0);
+        charts.thermalAtd = new Chart(elAtd.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: seriesData.labels,
+            datasets: [
+              { label: `Measured ATD (°C)`, data: seriesData.atd, borderColor: c1, backgroundColor: fillCyan, fill: true, borderWidth: 2, tension: 0.25, pointRadius: 0 },
+              { label: `Noctis™ Design Spec (3.0 °C)`, data: designTarget, borderColor: c2, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
+            ]
+          },
+          options: baseChartOptions(`Approach Temp (°C)`, {
+            y: {
+              min: 1.5,
+              max: 5.0,
+              title: { display: true, text: `Approach Temp (°C)`, color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              grid: { color: cssVar('--chart-grid') },
+              ticks: { color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              border: { display: false }
+            }
+          })
+        });
+      }
+
+      const elHp = document.getElementById('chart-hydraulics-pressure');
+      if (elHp) {
+        charts.hydraulicsPressure = new Chart(elHp.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: seriesData.labels,
+            datasets: [
+              { label: `Discharge (bar)`, data: seriesData.discharge, borderColor: c1, borderWidth: 2, tension: 0.25, pointRadius: 0 },
+              { label: `Header ΔP (bar)`, data: seriesData.dpBar, borderColor: c2, backgroundColor: fillSage, fill: true, borderWidth: 2, tension: 0.25, pointRadius: 0 },
+              { label: `Suction (bar)`, data: seriesData.suction, borderColor: c3, borderWidth: 2, tension: 0.25, pointRadius: 0 }
+            ]
+          },
+          options: baseChartOptions(`Pressure (bar)`)
+        });
+      }
+
+      const elHv = document.getElementById('chart-hydraulics-valve');
+      if (elHv) {
+        charts.hydraulicsValve = new Chart(elHv.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: seriesData.labels,
+            datasets: [
+              { label: `FWS Modulating Valve (%)`, data: seriesData.valve, borderColor: c1, borderWidth: 2, tension: 0.3, pointRadius: 0, yAxisID: 'y' },
+              { label: `25 µm Filter ΔP (bar)`, data: seriesData.filt25, borderColor: c3, borderWidth: 2, tension: 0.3, pointRadius: 0, yAxisID: 'y1' }
+            ]
+          },
+          options: baseChartOptions(`Valve Position (%)`, {
+            y: {
+              min: 0,
+              max: 100,
+              position: 'left',
+              title: { display: true, text: `Valve Open (%)`, color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              grid: { color: cssVar('--chart-grid') },
+              ticks: { color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              border: { display: false }
+            },
+            y1: {
+              min: 0,
+              max: 0.8,
+              position: 'right',
+              title: { display: true, text: `Filter ΔP (bar)`, color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              grid: { drawOnChartArea: false },
+              ticks: { color: cssVar('--on-surface-variant'), font: { family: cssVar('--font-label'), size: 11 } },
+              border: { display: false }
+            }
+          })
+        });
+      }
+
+      const elFft = document.getElementById('chart-redraven-fft');
+      if (elFft) {
+        charts.redravenFft = new Chart(elFft.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: [`0.5× Sub-Sync`, `1× Shaft (36.3 Hz)`, `2× Misalign`, `3× Harmonic`, `4× Structural`, `5× Vane Pass`, `6× Bearing BPFO`],
+            datasets: [
+              { label: `P-101 Spectrum (mm/s)`, data: [0.14, 0.92, 0.31, 0.19, 0.12, 0.38, 0.11], backgroundColor: c1, borderRadius: 3 },
+              { label: `P-102 Spectrum (mm/s)`, data: [0.16, 0.88, 0.56, 0.24, 0.15, 0.41, 0.14], backgroundColor: c3, borderRadius: 3 }
+            ]
+          },
+          options: baseChartOptions(`Amplitude (mm/s)`)
+        });
+      }
+    }
+
+
+
+    function setText(id, txt) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    }
+ 
+    function updatePumpGauge(pumpKey, flowVal) {
+      const maxFlow = 2500;
+      const arcLen = 245.04;
+      const pct = Math.max(0, Math.min(1, flowVal / maxFlow));
+      const offset = (arcLen * (1 - pct)).toFixed(2);
+      const arc = document.getElementById(`gauge-arc-${pumpKey}`);
+      if (arc) arc.setAttribute('stroke-dashoffset', offset);
+      setText(`gauge-val-${pumpKey}`, Math.round(flowVal).toLocaleString('en-GB'));
+    }
+ 
+    function updateDewPointScale(td, fwsSup, tcsSup, tcsRet) {
+      const pxPerC = 820 / 45;
+      const clampX = (c) => Math.max(40, Math.min(860, 40 + c * pxPerC));
+ 
+      const xTd = clampX(td);
+      const xBuf = clampX(td + 3.0);
+      const xFws = clampX(fwsSup);
+      const xTcs = clampX(tcsSup);
+      const xRet = clampX(tcsRet);
+ 
+      const condRect = document.getElementById('scale-cond-zone');
+      const bufRect = document.getElementById('scale-buf-zone');
+      const safeRect = document.getElementById('scale-safe-zone');
+      if (condRect) condRect.setAttribute('width', (xTd - 40).toFixed(1));
+      if (bufRect) {
+        bufRect.setAttribute('x', xTd.toFixed(1));
+        bufRect.setAttribute('width', (xBuf - xTd).toFixed(1));
+      }
+      if (safeRect) {
+        safeRect.setAttribute('x', xBuf.toFixed(1));
+        safeRect.setAttribute('width', (860 - xBuf).toFixed(1));
+      }
+ 
+      const mkTd = document.getElementById('mk-td');
+      const mkFws = document.getElementById('mk-fws');
+      const mkTcs = document.getElementById('mk-tcs');
+      const mkRet = document.getElementById('mk-tcs-ret');
+      if (mkTd) mkTd.setAttribute('transform', `translate(${xTd.toFixed(1)}, 0)`);
+      if (mkFws) mkFws.setAttribute('transform', `translate(${xFws.toFixed(1)}, 0)`);
+      if (mkTcs) mkTcs.setAttribute('transform', `translate(${xTcs.toFixed(1)}, 0)`);
+      if (mkRet) mkRet.setAttribute('transform', `translate(${xRet.toFixed(1)}, 0)`);
+ 
+      setText('mk-td-txt', `Td ${td.toFixed(1)} °C`);
+      setText('mk-fws-txt', `FWS ${fwsSup.toFixed(1)} °C`);
+      setText('mk-tcs-txt', `TCS Sup ${tcsSup.toFixed(1)} °C`);
+      setText('mk-ret-txt', `TCS Ret ${tcsRet.toFixed(1)} °C`);
+    }
+ 
+    function renderTelemetry() {
+      const p1 = telemetry.pumps.p101;
+      const p2 = telemetry.pumps.p102;
+      const p3 = telemetry.pumps.p103;
+ 
+      const totalTcsFlow = Math.round(p1.flow + p2.flow + p3.flow);
+      const tcsDt = +(telemetry.tcsReturn - telemetry.tcsSupply).toFixed(1);
+      const fwsDt = +(telemetry.fwsReturn - telemetry.fwsSupply).toFixed(1);
+      const atd = +(telemetry.tcsSupply - telemetry.fwsSupply).toFixed(1);
+
+      const qTcs = Math.round((totalTcsFlow / 60) * 1.02 * 3.93 * tcsDt);
+      const totalPumpKw = +(p1.kw + p2.kw + p3.kw).toFixed(1);
+      const pumpHeatIn = Math.round(totalPumpKw * 0.7);
+      const qFws = Math.round((telemetry.fwsFlow / 60) * 1.00 * 4.18 * fwsDt);
+ 
+      const td = +calcDewPoint(telemetry.ambientTemp, telemetry.humidity).toFixed(1);
+      const tcsMargin = +(telemetry.tcsSupply - td).toFixed(1);
+      const fwsMargin = +(telemetry.fwsSupply - td).toFixed(1);
+ 
+      const dpBar = +(telemetry.dischargeBar - telemetry.suctionBar).toFixed(2);
+      const dpPsi = +(dpBar * 14.5038).toFixed(1);
+      const dpUtilPct = +((dpPsi / 80) * 100).toFixed(1);
+
+      setText('ov-heat-load', qTcs.toLocaleString('en-GB'));
+      setText('ov-fws-heat', `FWS rejection: ${qFws.toLocaleString('en-GB')} kW (incl. pump heat)`);
+      setText('ov-tcs-flow', totalTcsFlow.toLocaleString('en-GB'));
+      setText('ov-flow-ratio', `${(totalTcsFlow / Math.max(1, qTcs)).toFixed(2)} L/min per kW · 2 Duty, 1 Standby`);
+      setText('ov-atd', atd.toFixed(1));
+      setText('ov-atd-detail', `TCS ${telemetry.tcsSupply.toFixed(1)} °C − FWS ${telemetry.fwsSupply.toFixed(1)} °C (3.0 °C design)`);
+      setText('ov-dp-margin', `+${tcsMargin.toFixed(1)}`);
+      setText('ov-dp-detail', `Room ${telemetry.ambientTemp.toFixed(1)} °C · ${telemetry.humidity.toFixed(1)}% RH · Td ${td.toFixed(1)} °C`);
+      setText('ov-dp-bar', dpBar.toFixed(2));
+      setText('ov-dp-psi', `${dpPsi.toFixed(1)} psi (80 psi max) · Leak: Dry`);
+
+      setText('svg-fws-sup', `${telemetry.fwsSupply.toFixed(1)} °C · ${telemetry.fwsFlow.toLocaleString('en-GB')} L/min`);
+      setText('svg-valve-pos', `Modulating Valve: ${telemetry.valvePos.toFixed(1)}%`);
+      setText('svg-fws-ret', `${telemetry.fwsReturn.toFixed(1)} °C (ΔT ${fwsDt.toFixed(1)} K)`);
+      setText('svg-atd', `ATD ${atd.toFixed(1)} °C`);
+      setText('svg-hx-kw', `${qFws.toLocaleString('en-GB')} kW`);
+      setText('svg-tcs-sup', `${telemetry.tcsSupply.toFixed(1)} °C · ${telemetry.dischargeBar.toFixed(2)} bar`);
+      setText('svg-filt-dp', `25 µm DP: ${telemetry.filt25Bar.toFixed(2)} bar`);
+      setText('svg-it-kw', `${qTcs.toLocaleString('en-GB')} kW Load`);
+      setText('svg-tcs-flow', `${totalTcsFlow.toLocaleString('en-GB')} L/min`);
+      setText('svg-dp-margin', `Dew Margin +${tcsMargin.toFixed(1)} °C`);
+      setText('svg-p101', `P-101 · ${Math.round(p1.flow).toLocaleString('en-GB')} L/m`);
+      setText('svg-p102', `P-102 · ${Math.round(p2.flow).toLocaleString('en-GB')} L/m`);
+      setText('svg-suction', `Suction: ${telemetry.suctionBar.toFixed(2)} bar`);
+      setText('svg-tcs-ret', `TCS Ret: ${telemetry.tcsReturn.toFixed(1)} °C`);
+
+      setText('ov-p101', `${Math.round(p1.flow).toLocaleString('en-GB')} L/min · ${Math.round(p1.rpm).toLocaleString('en-GB')} RPM · ${p1.vib.toFixed(2)} mm/s`);
+      setText('ov-p102', `${Math.round(p2.flow).toLocaleString('en-GB')} L/min · ${Math.round(p2.rpm).toLocaleString('en-GB')} RPM · ${p2.vib.toFixed(2)} mm/s`);
+      setText('ov-room-env', `${telemetry.ambientTemp.toFixed(1)} °C · ${telemetry.humidity.toFixed(1)} %RH`);
+      setText('ov-td-val', `${td.toFixed(1)} °C (ASHRAE Max 15.0 °C)`);
+      setText('ov-margins', `+${fwsMargin.toFixed(1)} °C FWS · +${tcsMargin.toFixed(1)} °C TCS`);
+
+      setText('pm-total-flow', totalTcsFlow.toLocaleString('en-GB'));
+      setText('pm-total-kw', totalPumpKw.toFixed(1));
+      updatePumpGauge('p101', p1.flow);
+      updatePumpGauge('p102', p2.flow);
+      updatePumpGauge('p103', p3.flow);
+      setText('p101-rpm', `${Math.round(p1.rpm).toLocaleString('en-GB')} RPM`);
+      setText('p101-vib', `${p1.vib.toFixed(2)} mm/s`);
+      setText('p101-hz', `${p1.hz.toFixed(1)} Hz`);
+      setText('p101-kw', `${p1.kw.toFixed(1)} kW`);
+      setText('p102-rpm', `${Math.round(p2.rpm).toLocaleString('en-GB')} RPM`);
+      setText('p102-vib', `${p2.vib.toFixed(2)} mm/s`);
+      setText('p102-hz', `${p2.hz.toFixed(1)} Hz`);
+      setText('p102-kw', `${p2.kw.toFixed(1)} kW`);
+
+      setText('th-ambient', telemetry.ambientTemp.toFixed(1));
+      setText('th-humidity', telemetry.humidity.toFixed(1));
+      setText('th-dewpoint', td.toFixed(1));
+      setText('th-margin', `+${tcsMargin.toFixed(1)}`);
+      setText('th-margin-fws', `FWS Supply Margin: +${fwsMargin.toFixed(1)} °C (Safe > +3.0 °C)`);
+      updateDewPointScale(td, telemetry.fwsSupply, telemetry.tcsSupply, telemetry.tcsReturn);
+ 
+      setText('tbl-fws-sup', `${telemetry.fwsSupply.toFixed(1)} °C`);
+      setText('tbl-tcs-sup', `${telemetry.tcsSupply.toFixed(1)} °C`);
+      setText('tbl-fws-ret', `${telemetry.fwsReturn.toFixed(1)} °C`);
+      setText('tbl-tcs-ret', `${telemetry.tcsReturn.toFixed(1)} °C`);
+      setText('tbl-fws-dt', `${fwsDt.toFixed(1)} K`);
+      setText('tbl-tcs-dt', `${tcsDt.toFixed(1)} K`);
+      setText('tbl-fws-flow', `${telemetry.fwsFlow.toLocaleString('en-GB')} L/min`);
+      setText('tbl-tcs-flow', `${totalTcsFlow.toLocaleString('en-GB')} L/min`);
+      setText('tbl-fws-q', `${qFws.toLocaleString('en-GB')} kW`);
+      setText('tbl-tcs-q', `${qTcs.toLocaleString('en-GB')} kW (+${pumpHeatIn} kW pump)`);
+
+      setText('hy-dp-bar', dpBar.toFixed(2));
+      setText('hy-dp-psi', `${dpPsi.toFixed(1)} psi (Noctis™ limit: 80.0 psi / 5.52 bar)`);
+      setText('hy-suction', telemetry.suctionBar.toFixed(2));
+      setText('hy-discharge', telemetry.dischargeBar.toFixed(2));
+      setText('hy-valve', telemetry.valvePos.toFixed(1));
+      setText('hy-filt25', `${telemetry.filt25Bar.toFixed(2)} bar / 0.80 bar service trigger`);
+      setText('hy-filt200', `${telemetry.filt200Bar.toFixed(2)} bar / 0.60 bar service trigger`);
+      setText('hy-dp-util', `${dpPsi.toFixed(1)} psi / 80.0 psi (${dpUtilPct}%)`);
+ 
+      const b25 = document.getElementById('bar-filt25');
+      const b200 = document.getElementById('bar-filt200');
+      const bDp = document.getElementById('bar-dp-util');
+      if (b25) b25.style.width = `${Math.min(100, (telemetry.filt25Bar / 0.80) * 100).toFixed(1)}%`;
+      if (b200) b200.style.width = `${Math.min(100, (telemetry.filt200Bar / 0.60) * 100).toFixed(1)}%`;
+      if (bDp) bDp.style.width = `${Math.min(100, dpUtilPct).toFixed(1)}%`;
+ 
+      setText('last-poll-time', formatUkTimestamp(new Date()));
+    }
+ 
+    function renderAlertsTable() {
+      const tbody = document.getElementById('alerts-tbody');
+      if (!tbody) return;
+      const searchEl = document.getElementById('alert-search');
+      const sevEl = document.getElementById('alert-severity');
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const sevFilter = sevEl ? sevEl.value : 'all';
+ 
+      const filtered = alertsData.filter((item) => {
+        if (sevFilter !== 'all' && item.severity !== sevFilter) return false;
+        if (!query) return true;
+        return item.asset.toLowerCase().includes(query) || item.message.toLowerCase().includes(query);
+      });
+ 
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--on-surface-variant); padding: var(--space-lg);">No RedRaven diagnostic records match the current filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map((item) => {
+          const chipClass = item.severity === 'advisory' ? 'amber' : 'cyan';
+          const sevLabel = item.severity === 'advisory' ? 'Advisory' : 'Informational';
+          const ackText = item.acknowledged ? 'Acknowledged' : 'Acknowledge';
+          const ackDisabled = item.acknowledged ? 'disabled' : '';
+          return `
+            <tr>
+              <td style="font-family: var(--font-label); white-space: nowrap; color: var(--on-surface-variant);">${item.time}</td>
+              <td style="font-weight: 500;">${item.asset}</td>
+              <td><span class="status-chip ${chipClass}"><span class="status-dot"></span>${sevLabel}</span></td>
+              <td style="max-width: 48ch;">${item.message}</td>
+              <td class="num"><button type="button" class="ack-btn" ${ackDisabled} onclick="acknowledgeAlert('${item.id}')">${ackText}</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+ 
+      const unackCount = alertsData.filter((a) => !a.acknowledged).length;
+      const badge = document.getElementById('unack-badge');
+      if (badge) {
+        badge.textContent = String(unackCount);
+        badge.style.display = unackCount > 0 ? 'inline-flex' : 'none';
+      }
+      setText('ov-alert-summary', unackCount > 0 ? `${unackCount} Unack Advisory · P-102 2× Harmonic` : `All Advisories Acknowledged`);
+    }
+
+
+
+    function switchTab(tabKey) {
+      telemetry.activeTab = tabKey;
+      const tabs = ['overview', 'pumps', 'thermal', 'hydraulics', 'redraven'];
+      tabs.forEach((key) => {
+        const btn = document.getElementById(`tab-btn-${key}`);
+        const panel = document.getElementById(`panel-${key}`);
+        const isSelected = key === tabKey;
+        if (btn) btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        if (panel) panel.classList.toggle('active', isSelected);
+      });
+
+      requestAnimationFrame(() => {
+        Object.values(charts).forEach((ch) => {
+          if (ch && typeof ch.resize === 'function') ch.resize();
+        });
+      });
+ 
+      persistState();
+    }
+ 
+    function setTimeWindow(horizonKey) {
+      telemetry.timeWindow = horizonKey;
+      const buttons = document.querySelectorAll('.window-btn');
+      buttons.forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.window === horizonKey ? 'true' : 'false');
+      });
+ 
+      const cfg = HORIZON_CONFIG[horizonKey] || HORIZON_CONFIG['1h'];
+      setText('ov-chart-horizon-label', cfg.label);
+ 
+      seedSeries(horizonKey);
+      updateAllCharts();
+      persistState();
+    }
+ 
+    function acknowledgeAlert(alertId) {
+      const target = alertsData.find((a) => a.id === alertId);
+      if (!target || target.acknowledged) return;
+      target.acknowledged = true;
+      renderAlertsTable();
+      persistState();
+    }
+ 
+    function exportTelemetryCsv() {
+      const p1 = telemetry.pumps.p101;
+      const p2 = telemetry.pumps.p102;
+      const p3 = telemetry.pumps.p103;
+      const totalFlow = Math.round(p1.flow + p2.flow + p3.flow);
+      const td = calcDewPoint(telemetry.ambientTemp, telemetry.humidity).toFixed(1);
+      const margin = (telemetry.tcsSupply - td).toFixed(1);
+      const dpBar = (telemetry.dischargeBar - telemetry.suctionBar).toFixed(2);
+      const atd = (telemetry.tcsSupply - telemetry.fwsSupply).toFixed(1);
+ 
+      const rows = [
+        [`Timestamp_UTC`, `Parameter`, `Value`, `Unit`, `Status`],
+        [formatUkTimestamp(new Date()), `FWS Supply Temperature`, telemetry.fwsSupply.toFixed(1), `degC`, `Nominal`],
+        [formatUkTimestamp(new Date()), `FWS Return Temperature`, telemetry.fwsReturn.toFixed(1), `degC`, `Nominal`],
+        [formatUkTimestamp(new Date()), `TCS Supply Temperature`, telemetry.tcsSupply.toFixed(1), `degC`, `Nominal`],
+        [formatUkTimestamp(new Date()), `TCS Return Temperature`, telemetry.tcsReturn.toFixed(1), `degC`, `Nominal`],
+        [formatUkTimestamp(new Date()), `Approach Temperature Difference`, atd, `degC`, `On Spec`],
+        [formatUkTimestamp(new Date()), `Room Ambient Temperature`, telemetry.ambientTemp.toFixed(1), `degC`, `Nominal`],
+        [formatUkTimestamp(new Date()), `Room Relative Humidity`, telemetry.humidity.toFixed(1), `%RH`, `Nominal`],
+        [formatUkTimestamp(new Date()), `Calculated Dew Point`, td, `degC`, `Nominal`],
+        [formatUkTimestamp(new Date()), `TCS Condensation Safety Margin`, margin, `degC`, `Dry Safe`],
+        [formatUkTimestamp(new Date()), `Total TCS Flow Rate`, totalFlow, `L/min`, `N+1 Armed`],
+        [formatUkTimestamp(new Date()), `Pump P-101 Flow / RPM / Vib`, `${p1.flow} / ${p1.rpm} / ${p1.vib}`, `L/min | RPM | mm/s`, `Active`],
+        [formatUkTimestamp(new Date()), `Pump P-102 Flow / RPM / Vib`, `${p2.flow} / ${p2.rpm} / ${p2.vib}`, `L/min | RPM | mm/s`, `Active`],
+        [formatUkTimestamp(new Date()), `Pump P-103 Flow / RPM / Vib`, `${p3.flow} / ${p3.rpm} / ${p3.vib}`, `L/min | RPM | mm/s`, `Standby`],
+        [formatUkTimestamp(new Date()), `Header Differential Pressure`, dpBar, `bar`, `Nominal`],
+        [formatUkTimestamp(new Date()), `RedRaven Health Index`, `97.8`, `%`, `Optimal`]
+      ];
+      const csvContent = rows.map((r) => r.join(',')).join('\n');
+ 
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: `noctis_cdu04_telemetry.csv`
+        });
+      } else {
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `noctis_cdu04_telemetry.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+    }
+ 
+    function updateAllCharts() {
+      if (charts.overviewThermal) {
+        charts.overviewThermal.data.labels = seriesData.labels;
+        charts.overviewThermal.data.datasets[0].data = seriesData.tcsRet;
+        charts.overviewThermal.data.datasets[1].data = seriesData.tcsSup;
+        charts.overviewThermal.data.datasets[2].data = seriesData.fwsSup;
+        charts.overviewThermal.data.datasets[3].data = seriesData.dewPoint;
+        charts.overviewThermal.update('none');
+      }
+      if (charts.pumpFlow) {
+        charts.pumpFlow.data.labels = seriesData.labels;
+        charts.pumpFlow.data.datasets[0].data = seriesData.p101Flow;
+        charts.pumpFlow.data.datasets[1].data = seriesData.p102Flow;
+        charts.pumpFlow.data.datasets[2].data = seriesData.p103Flow;
+        charts.pumpFlow.update('none');
+      }
+      if (charts.pumpVib) {
+        charts.pumpVib.data.labels = seriesData.labels;
+        charts.pumpVib.data.datasets[0].data = seriesData.p101Vib;
+        charts.pumpVib.data.datasets[1].data = seriesData.p102Vib;
+        charts.pumpVib.data.datasets[2].data = seriesData.p103Vib;
+        charts.pumpVib.data.datasets[3].data = seriesData.labels.map(() => 2.8);
+        charts.pumpVib.update('none');
+      }
+      if (charts.thermalAtd) {
+        charts.thermalAtd.data.labels = seriesData.labels;
+        charts.thermalAtd.data.datasets[0].data = seriesData.atd;
+        charts.thermalAtd.data.datasets[1].data = seriesData.labels.map(() => 3.0);
+        charts.thermalAtd.update('none');
+      }
+      if (charts.hydraulicsPressure) {
+        charts.hydraulicsPressure.data.labels = seriesData.labels;
+        charts.hydraulicsPressure.data.datasets[0].data = seriesData.discharge;
+        charts.hydraulicsPressure.data.datasets[1].data = seriesData.dpBar;
+        charts.hydraulicsPressure.data.datasets[2].data = seriesData.suction;
+        charts.hydraulicsPressure.update('none');
+      }
+      if (charts.hydraulicsValve) {
+        charts.hydraulicsValve.data.labels = seriesData.labels;
+        charts.hydraulicsValve.data.datasets[0].data = seriesData.valve;
+        charts.hydraulicsValve.data.datasets[1].data = seriesData.filt25;
+        charts.hydraulicsValve.update('none');
+      }
+    }
+
+    function pollLiveSensors() {
+      const jitter = (amp) => (Math.random() - 0.5) * amp;
+ 
+      telemetry.fwsSupply = +(25.0 + jitter(0.14)).toFixed(1);
+      telemetry.tcsSupply = +(telemetry.fwsSupply + 3.0 + jitter(0.08)).toFixed(1);
+      telemetry.tcsReturn = +(38.0 + jitter(0.24)).toFixed(1);
+      telemetry.fwsReturn = +(33.0 + jitter(0.20)).toFixed(1);
+      telemetry.ambientTemp = +(23.4 + jitter(0.12)).toFixed(1);
+      telemetry.humidity = +(44.5 + jitter(0.4)).toFixed(1);
+ 
+      telemetry.pumps.p101.flow = Math.round(1232 + jitter(10));
+      telemetry.pumps.p101.rpm = Math.round(2180 + jitter(8));
+      telemetry.pumps.p101.vib = +(1.14 + jitter(0.04)).toFixed(2);
+      telemetry.pumps.p101.kw = +(17.2 + jitter(0.2)).toFixed(1);
+ 
+      telemetry.pumps.p102.flow = Math.round(1228 + jitter(10));
+      telemetry.pumps.p102.rpm = Math.round(2175 + jitter(8));
+      telemetry.pumps.p102.vib = +(1.21 + jitter(0.04)).toFixed(2);
+      telemetry.pumps.p102.kw = +(17.0 + jitter(0.2)).toFixed(1);
+ 
+      telemetry.suctionBar = +(2.18 + jitter(0.02)).toFixed(2);
+      telemetry.dischargeBar = +(4.63 + jitter(0.03)).toFixed(2);
+      telemetry.valvePos = +(74.2 + jitter(0.8)).toFixed(1);
+ 
+      const now = new Date();
+      const hh = String(now.getUTCHours()).padStart(2, `0`);
+      const mm = String(now.getUTCMinutes()).padStart(2, `0`);
+      const ss = String(now.getUTCSeconds()).padStart(2, `0`);
+      const td = +calcDewPoint(telemetry.ambientTemp, telemetry.humidity).toFixed(2);
+      const atd = +(telemetry.tcsSupply - telemetry.fwsSupply).toFixed(2);
+      const dpBar = +(telemetry.dischargeBar - telemetry.suctionBar).toFixed(2);
+
+      seriesData.labels.shift();
+      seriesData.labels.push(`${hh}:${mm}:${ss}`);
+      seriesData.fwsSup.shift(); seriesData.fwsSup.push(telemetry.fwsSupply);
+      seriesData.tcsSup.shift(); seriesData.tcsSup.push(telemetry.tcsSupply);
+      seriesData.tcsRet.shift(); seriesData.tcsRet.push(telemetry.tcsReturn);
+      seriesData.dewPoint.shift(); seriesData.dewPoint.push(td);
+      seriesData.atd.shift(); seriesData.atd.push(atd);
+      seriesData.p101Flow.shift(); seriesData.p101Flow.push(telemetry.pumps.p101.flow);
+      seriesData.p102Flow.shift(); seriesData.p102Flow.push(telemetry.pumps.p102.flow);
+      seriesData.p103Flow.shift(); seriesData.p103Flow.push(0);
+      seriesData.p101Vib.shift(); seriesData.p101Vib.push(telemetry.pumps.p101.vib);
+      seriesData.p102Vib.shift(); seriesData.p102Vib.push(telemetry.pumps.p102.vib);
+      seriesData.p103Vib.shift(); seriesData.p103Vib.push(0.08);
+      seriesData.suction.shift(); seriesData.suction.push(telemetry.suctionBar);
+      seriesData.discharge.shift(); seriesData.discharge.push(telemetry.dischargeBar);
+      seriesData.dpBar.shift(); seriesData.dpBar.push(dpBar);
+      seriesData.valve.shift(); seriesData.valve.push(telemetry.valvePos);
+      seriesData.filt25.shift(); seriesData.filt25.push(telemetry.filt25Bar);
+ 
+      renderTelemetry();
+      updateAllCharts();
+    }
+ 
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        const acknowledgedIds = alertsData.filter((a) => a.acknowledged).map((a) => a.id);
+        await window.notebookAppApi.setAppState({
+          activeTab: telemetry.activeTab,
+          timeWindow: telemetry.timeWindow,
+          acknowledgedIds
+        });
+      } catch (err) {
+
+      }
+    }
+ 
+    async function initApp() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+ 
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            if (saved.timeWindow && HORIZON_CONFIG[saved.timeWindow]) {
+              telemetry.timeWindow = saved.timeWindow;
+            }
+            if (Array.isArray(saved.acknowledgedIds)) {
+              alertsData.forEach((a) => {
+                a.acknowledged = saved.acknowledgedIds.includes(a.id);
+              });
+            }
+            if (saved.activeTab) {
+              telemetry.activeTab = saved.activeTab;
+            }
+          }
+        } catch (err) {
+
+        }
+      }
+ 
+      seedSeries(telemetry.timeWindow);
+      initCharts();
+      renderTelemetry();
+      renderAlertsTable();
+
+      const buttons = document.querySelectorAll('.window-btn');
+      buttons.forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.window === telemetry.timeWindow ? 'true' : 'false');
+      });
+      const cfg = HORIZON_CONFIG[telemetry.timeWindow] || HORIZON_CONFIG['1h'];
+      setText('ov-chart-horizon-label', cfg.label);
+ 
+      switchTab(telemetry.activeTab);
+
+      setInterval(pollLiveSensors, 3000);
+ 
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+ 
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+ 
+</body>
+</html>

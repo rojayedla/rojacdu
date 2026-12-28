@@ -1,0 +1,186 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #f2f6f8;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #eaf0f3;
+  --bg-surface-elevated: #f8fbfc;
+  --border-hairline: #d4dfe4;
+  --border-strong: #b1c3cc;
+  --text-primary: #0d1d24;
+  --text-secondary: #4a626d;
+  --text-muted: #647c87;
+  --accent-primary: #0a7f91;
+  --accent-primary-hover: #086978;
+  --accent-primary-soft: #e0f2f5;
+  --accent-primary-fg: #085663;
+  --status-ok: #15803d;
+  --status-ok-bg: #e7f6ec;
+  --status-warn: #b45309;
+  --status-warn-bg: #fef3dc;
+  --status-crit: #b91c1c;
+  --status-crit-bg: #fde8e8;
+  --series-cyan: #0a8aa0;
+  --series-sage: #15803d;
+  --series-amber: #c27803;
+  --series-coral: #c85432;
+  --series-muted: #78909c;
+  --chart-grid: rgba(148, 168, 176, 0.28);
+  --chart-fill-cyan: rgba(10, 138, 160, 0.12);
+  --chart-fill-sage: rgba(21, 128, 61, 0.12);
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #c5d4db;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #0b1114;
+  --bg-surface: #111a1e;
+  --bg-surface-subtle: #152024;
+  --bg-surface-elevated: #1a272c;
+  --border-hairline: #213138;
+  --border-strong: #364f5a;
+  --text-primary: #edf3f5;
+  --text-secondary: #9cb0b8;
+  --text-muted: #778f98;
+  --accent-primary: #63c7d6;
+  --accent-primary-hover: #7fd4e1;
+  --accent-primary-soft: #15333a;
+  --accent-primary-fg: #c7f0f7;
+  --status-ok: #87d69b;
+  --status-ok-bg: rgba(135, 214, 155, 0.12);
+  --status-warn: #e8b954;
+  --status-warn-bg: rgba(232, 185, 84, 0.13);
+  --status-crit: #f27474;
+  --status-crit-bg: rgba(242, 116, 116, 0.14);
+  --series-cyan: #63c7d6;
+  --series-sage: #87d69b;
+  --series-amber: #e8b954;
+  --series-coral: #f08c70;
+  --series-muted: #4b6570;
+  --chart-grid: rgba(38, 56, 64, 0.85);
+  --chart-fill-cyan: rgba(99, 199, 214, 0.12);
+  --chart-fill-sage: rgba(135, 214, 155, 0.12);
+  --chart-tooltip-bg: #111a1e;
+  --chart-tooltip-border: #364f5a;
+}
+
+@theme {
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Range input styling for valve modulating override */
+input[type="range"].valve-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-hairline);
+}
+
+input[type="range"].valve-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent-primary);
+  border: 2px solid var(--bg-surface);
+  cursor: pointer;
+}
+
+input[type="range"].valve-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent-primary);
+  border: 2px solid var(--bg-surface);
+  cursor: pointer;
+}
+
+@media print {
+  :root,
+  .dark {
+    --bg-canvas: #ffffff !important;
+    --bg-surface: #ffffff !important;
+    --bg-surface-subtle: #f4f7f9 !important;
+    --bg-surface-elevated: #edf2f5 !important;
+    --border-hairline: #cfdbe1 !important;
+    --border-strong: #9fb2bc !important;
+    --text-primary: #0d1d24 !important;
+    --text-secondary: #374e58 !important;
+    --text-muted: #566e79 !important;
+    --accent-primary: #0a7f91 !important;
+    --status-ok: #15803d !important;
+    --status-warn: #b45309 !important;
+    --status-crit: #b91c1c !important;
+    color-scheme: light !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0d1d24 !important;
+    font-size: 11px !important;
+  }
+
+  aside,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  section,
+  article,
+  table {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
